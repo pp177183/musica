@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#14121f">
 <title>Música</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{--bg:#14121f;--panel:#1e1b2e;--line:#2e2a45;--ink:#f3f1ff;--mut:#a29cc4;--acc:#ff6b4a;--acc2:#ffd166}
 *{box-sizing:border-box;min-width:0}
@@ -238,9 +241,9 @@ button:disabled{opacity:.5;cursor:default}
 #ksMark:active{transform:scale(.97)}
 
 .warn{color:var(--acc2)}
-.ytgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin:12px 0}
+.ytgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:10px;margin:12px 0}
 .ytc{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px}
-.ytc img{width:120px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;flex:none}
+.ytc img{width:104px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;flex:none;background:#2a2640}
 .ytc div{flex:1;overflow:hidden}
 .ytc b{display:block;font-size:15px;line-height:1.25;max-height:2.5em;overflow:hidden}
 .ytc small{display:block;color:var(--mut);font-size:13px}
@@ -249,6 +252,19 @@ button:disabled{opacity:.5;cursor:default}
 .ytb{display:inline-block;background:#e62117;color:#fff;font-size:11px;font-weight:800;border-radius:5px;padding:1px 6px;vertical-align:2px}
 #kYtBox{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
 #kYtBox #kYt,#kYtBox iframe{width:100%;height:100%;max-width:calc((100vh - 200px) * 16 / 9);border:0;border-radius:12px;background:#000}
+
+.ytc.inq{opacity:.55}
+#kPick{position:absolute;inset:0;z-index:3;background:rgba(13,10,24,.97);padding:24px 4vw;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.kph{display:flex;justify-content:space-between;align-items:center}
+.kph b{font-size:28px;color:var(--acc2)}
+.kph button{padding:10px 16px;border-radius:12px;border:1px solid var(--line);color:var(--mut);min-height:46px}
+#kPick .ytgrid{overflow-y:auto;flex:1;align-content:start}
+#kpName,#kpQ{font-size:18px}
+#shDlg{position:fixed;inset:0;z-index:45;background:rgba(10,8,20,.85);display:flex;align-items:center;justify-content:center;padding:20px}
+.shc{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:22px;width:min(440px,100%);display:flex;flex-direction:column;gap:12px}
+.shc img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;background:#000}
+.shc b{font-size:20px;line-height:1.2}
+.shc input{font-size:18px}
 </style>
 </head>
 <body>
@@ -341,6 +357,13 @@ button:disabled{opacity:.5;cursor:default}
       <label class="sw"><input type="checkbox" id="kNoVoice" checked> Quitar la voz</label>
       <button id="kAdd" class="big">Apuntar</button>
     </div>
+    <h2>Tu catálogo de karaoke</h2>
+    <p class="hint">Crea en YouTube una lista con tus vídeos de karaoke favoritos (Pública u Oculta), copia su enlace y pégalo aquí. Tus amigos podrán elegir de ella con un toque, también desde la pantalla de karaoke con el botón "Apuntarme". Si añades vídeos a la lista en YouTube, pulsa "Actualizar".</p>
+    <div class="addrow"><input id="catUrl" type="url" placeholder="Enlace de tu lista de YouTube (con list=…)" autocomplete="off"><button id="catLoad" class="big">Cargar / Actualizar</button></div>
+    <p id="catSt" class="hint" style="margin-top:8px"></p>
+    <input id="catQ" type="search" class="hidden" placeholder="Buscar en tu catálogo…" autocomplete="off" style="width:100%">
+    <div id="catGrid" class="ytgrid"></div>
+    <div id="ytCatHolder" style="position:fixed;left:-9999px;top:0;width:200px;height:120px;overflow:hidden"></div>
     <h2>O cantar con un vídeo de YouTube</h2>
     <p class="hint">Los vídeos de karaoke ya traen la letra, así que siempre cuadra. Escribe el nombre arriba, busca la canción o pega el enlace del vídeo y pulsa Apuntar.</p>
     <p id="ytWarn" class="hint warn hidden">Ahora tienes la app abierta como archivo, y así YouTube no deja reproducir los vídeos. Ábrela desde su dirección web (te explico cómo publicarla gratis).</p>
@@ -481,9 +504,14 @@ button:disabled{opacity:.5;cursor:default}
     <div id="kLyrics"><div id="kDots"></div><div id="kPrev"></div><div id="kNow">Apúntate en la barra</div><div id="kNext"></div><div id="kNext2"></div></div>
     <div id="kCount" class="hidden"></div>
   </div>
+  <div id="kPick" class="hidden">
+    <div class="kph"><b>Elige tu canción</b><button id="kpClose">Cerrar</button></div>
+    <div class="addrow"><input id="kpName" placeholder="Tu nombre" autocomplete="off"><input id="kpQ" type="search" placeholder="Buscar canción…" autocomplete="off"></div>
+    <div id="kpGrid" class="ytgrid"></div>
+  </div>
   <div class="kbot">
     <div id="kUpNext"></div>
-    <div class="kbtns"><span class="koff" id="kOffBox"><button id="kLate" title="La letra va adelantada">Letra −</button><span id="kOffV">0,0 s</span><button id="kEarly" title="La letra va retrasada">Letra +</button></span><button id="kPause">Pausa</button><button id="kClap">Aplausos</button><button id="kEnd">Terminar</button><button id="kGo" class="big">Empezar siguiente</button><button id="kExit">Salir</button></div>
+    <div class="kbtns"><button id="kPickBtn" class="hidden">Apuntarme</button><span class="koff" id="kOffBox"><button id="kLate" title="La letra va adelantada">Letra −</button><span id="kOffV">0,0 s</span><button id="kEarly" title="La letra va retrasada">Letra +</button></span><button id="kPause">Pausa</button><button id="kClap">Aplausos</button><button id="kEnd">Terminar</button><button id="kGo" class="big">Empezar siguiente</button><button id="kExit">Salir</button></div>
   </div>
 </div>
 <div id="ks" class="hidden">
@@ -493,6 +521,15 @@ button:disabled{opacity:.5;cursor:default}
   <div id="ksNext"></div>
   <button id="ksMark">MARCAR</button>
   <div class="kbtns"><button id="ksUndo">Deshacer la última</button><button id="ksSave">Guardar hasta aquí</button><button id="ksCancel">Cancelar</button></div>
+</div>
+<div id="shDlg" class="hidden">
+  <div class="shc">
+    <div class="lk">CANCIÓN COMPARTIDA DESDE YOUTUBE</div>
+    <img id="shImg" alt="">
+    <b id="shTitle"></b>
+    <input id="shName" placeholder="¿Quién canta?" autocomplete="off">
+    <div class="row2"><button id="shOk" class="big">Apuntar al karaoke</button><button id="shNo" class="ghost">Cancelar</button></div>
+  </div>
 </div>
 <div id="pad" class="hidden">
     <div id="pinDots">○○○○</div>
@@ -1094,6 +1131,39 @@ window.onerror = function(msg, src, line){
     renderK2();
     toast2(n + ' apuntado con "' + v.title + '". Turno ' + kq.length + ".");
     return true;
+  }, catCards2 = function(q) {
+    const items = cfg.ytCat && cfg.ytCat.items || [];
+    const f = norm(q);
+    const list = items.filter((x) => !f || norm(x.title).indexOf(f) >= 0);
+    if (!items.length) return '<p class="hint">A\xFAn no hay cat\xE1logo.</p>';
+    if (!list.length) return '<p class="hint">No hay ninguna canci\xF3n con ese nombre.</p>';
+    return list.map((x) => {
+      const inQ = kq.some((k) => k.yt && k.yt.id === x.id);
+      return `<div class="ytc ${inQ ? "inq" : ""}"><img src="${esc(x.thumb)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><div><b>${esc(cleanT(x.title))}</b>${inQ ? "<small>Ya est\xE1 en la cola</small>" : ""}</div><button class="big" data-cat="${esc(x.id)}">Apuntar</button></div>`;
+    }).join("");
+  }, renderCat2 = function() {
+    const has = cfg.ytCat && cfg.ytCat.items && cfg.ytCat.items.length;
+    if (has && !$("catUrl").value) $("catUrl").value = "https://www.youtube.com/playlist?list=" + cfg.ytCat.list;
+    $("catGrid").innerHTML = has ? catCards2($("catQ").value) : "";
+    $("catQ").classList.toggle("hidden", !has);
+    $("kPickBtn").classList.toggle("hidden", !has);
+    if (!$("kPick").classList.contains("hidden")) $("kpGrid").innerHTML = catCards2($("kpQ").value);
+  }, catAdd2 = function(id, nameEl) {
+    const it = cfg.ytCat.items.find((x) => x.id === id);
+    if (!it) return false;
+    const n = nameEl.value.trim();
+    if (!n) {
+      toast2("Escribe primero el nombre de quien canta.");
+      nameEl.focus();
+      return false;
+    }
+    kq.push({ id: uid(), singer: n, yt: { id: it.id, title: cleanT(it.title), thumb: it.thumb } });
+    saveKq();
+    nameEl.value = "";
+    renderK2();
+    renderCat2();
+    toast2("\xA1" + n + " apuntado! Turno " + kq.length + ".");
+    return true;
   }, latency2 = function() {
     let l = (cfg.kLat || 0) / 1e3;
     if (ctx) {
@@ -1539,7 +1609,7 @@ window.onerror = function(msg, src, line){
     renderSet2();
     syncBtns();
   };
-  var applyVol = applyVol2, anim = anim2, initCtx = initCtx2, setVoice = setVoice2, setLevel = setLevel2, go = go2, bump = bump2, renderStats = renderStats2, stopAll = stopAll2, status = status2, toast = toast2, tab = tab2, renderChips = renderChips2, render = render2, renderGrid = renderGrid2, logoHtml = logoHtml2, stepStation = stepStation2, pickBackup = pickBackup2, reconnect = reconnect2, listIdx = listIdx2, makeOrder = makeOrder2, renderTracks = renderTracks2, setList = setList2, stepTrack = stepTrack2, setIcon = setIcon2, setNow = setNow2, showLive = showLive2, setMute = setMute2, request = request2, jbToast = jbToast2, renderJb = renderJb2, openJb = openJb2, closeJb = closeJb2, parseLrc = parseLrc2, findTrackFor = findTrackFor2, renderK = renderK2, syncNoVoice = syncNoVoice2, renderKv = renderKv2, openKv = openKv2, closeKv = closeKv2, countdown = countdown2, kEnded = kEnded2, loadYT = loadYT2, ytAdd = ytAdd2, latency = latency2, lyrTime = lyrTime2, showOff = showOff2, nudge = nudge2, kFrame = kFrame2, plainLines = plainLines2, drawSync = drawSync2, syncMark = syncMark2, syncSave = syncSave2, syncClose = syncClose2, durOf = durOf2, renderLSong = renderLSong2, fillQuery = fillQuery2, applause = applause2, ambDesc = ambDesc2, renderAmbs = renderAmbs2, findStation = findStation2, applyAmb = applyAmb2, snapshotInto = snapshotInto2, renderSched = renderSched2, isOpen = isOpen2, currentEntry = currentEntry2, renderMsgs = renderMsgs2, chime = chime2, speak = speak2, nextMsg = nextMsg2, tick = tick2, lock = lock2, unlock = unlock2, renderLock = renderLock2, askPin = askPin2, showPin = showPin2, renderSet = renderSet2, renderAll = renderAll2;
+  var applyVol = applyVol2, anim = anim2, initCtx = initCtx2, setVoice = setVoice2, setLevel = setLevel2, go = go2, bump = bump2, renderStats = renderStats2, stopAll = stopAll2, status = status2, toast = toast2, tab = tab2, renderChips = renderChips2, render = render2, renderGrid = renderGrid2, logoHtml = logoHtml2, stepStation = stepStation2, pickBackup = pickBackup2, reconnect = reconnect2, listIdx = listIdx2, makeOrder = makeOrder2, renderTracks = renderTracks2, setList = setList2, stepTrack = stepTrack2, setIcon = setIcon2, setNow = setNow2, showLive = showLive2, setMute = setMute2, request = request2, jbToast = jbToast2, renderJb = renderJb2, openJb = openJb2, closeJb = closeJb2, parseLrc = parseLrc2, findTrackFor = findTrackFor2, renderK = renderK2, syncNoVoice = syncNoVoice2, renderKv = renderKv2, openKv = openKv2, closeKv = closeKv2, countdown = countdown2, kEnded = kEnded2, loadYT = loadYT2, ytAdd = ytAdd2, catCards = catCards2, renderCat = renderCat2, catAdd = catAdd2, latency = latency2, lyrTime = lyrTime2, showOff = showOff2, nudge = nudge2, kFrame = kFrame2, plainLines = plainLines2, drawSync = drawSync2, syncMark = syncMark2, syncSave = syncSave2, syncClose = syncClose2, durOf = durOf2, renderLSong = renderLSong2, fillQuery = fillQuery2, applause = applause2, ambDesc = ambDesc2, renderAmbs = renderAmbs2, findStation = findStation2, applyAmb = applyAmb2, snapshotInto = snapshotInto2, renderSched = renderSched2, isOpen = isOpen2, currentEntry = currentEntry2, renderMsgs = renderMsgs2, chime = chime2, speak = speak2, nextMsg = nextMsg2, tick = tick2, lock = lock2, unlock = unlock2, renderLock = renderLock2, askPin = askPin2, showPin = showPin2, renderSet = renderSet2, renderAll = renderAll2;
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s != null ? s : "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const LS = {
@@ -2469,6 +2539,7 @@ window.onerror = function(msg, src, line){
     }
     saveKq();
     renderK2();
+    renderCat2();
   };
   async function kStart() {
     const item = kq.shift();
@@ -2646,11 +2717,160 @@ window.onerror = function(msg, src, line){
       const j = await r.json();
       if (j.error) throw new Error(j.error.message || "error de la clave");
       ytRes = (j.items || []).map((it) => ({ id: it.id.videoId, title: unent(it.snippet.title), ch: unent(it.snippet.channelTitle), thumb: (it.snippet.thumbnails.medium || it.snippet.thumbnails.default).url }));
-      $("ytRes").innerHTML = ytRes.length ? ytRes.map((v, i) => `<div class="ytc"><img src="${esc(v.thumb)}" alt="" loading="lazy"><div><b>${esc(v.title)}</b><small>${esc(v.ch)}</small></div><button class="big" data-yt="${i}">Apuntar</button></div>`).join("") : '<p class="hint">Sin resultados.</p>';
+      $("ytRes").innerHTML = ytRes.length ? ytRes.map((v, i) => `<div class="ytc"><img src="${esc(v.thumb)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><div><b>${esc(v.title)}</b><small>${esc(v.ch)}</small></div><button class="big" data-yt="${i}">Apuntar</button></div>`).join("") : '<p class="hint">Sin resultados.</p>';
     } catch (e) {
       $("ytRes").innerHTML = '<p class="hint">No se ha podido buscar: ' + esc(e.message) + "</p>";
     }
   };
+  const plId = (v) => {
+    const m = String(v).match(/[?&]list=([\w-]+)/) || String(v).trim().match(/^((?:PL|UU|LL|FL|OL)[\w-]{10,})$/);
+    return m ? m[1] : null;
+  };
+  async function oembed(id) {
+    try {
+      const r = await fetch("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + id));
+      if (r.ok) {
+        const j = await r.json();
+        return j.title || "";
+      }
+    } catch (e) {
+    }
+    return "";
+  }
+  const cleanT = (t) => String(t).replace(/\s*[\(\[][^\)\]]*(karaoke|instrumental|lyrics|letra|version|versión)[^\)\]]*[\)\]]/ig, "").replace(/\s*[-|·]\s*(karaoke|instrumental)\b.*$/i, "").trim() || t;
+  async function loadCat() {
+    const list = plId($("catUrl").value || cfg.ytCat && cfg.ytCat.list || "");
+    if (!list) {
+      toast2('Pega el enlace de una lista de YouTube (lleva "list=").');
+      return;
+    }
+    $("catSt").textContent = "Abriendo la lista\u2026";
+    $("catLoad").disabled = true;
+    try {
+      await loadYT2();
+    } catch (e) {
+      $("catSt").textContent = e.message;
+      $("catLoad").disabled = false;
+      return;
+    }
+    const ids = await new Promise((res) => {
+      const h = $("ytCatHolder");
+      h.innerHTML = '<div id="ytCatP"></div>';
+      let done2 = false;
+      const fin = (a) => {
+        if (done2) return;
+        done2 = true;
+        res(a || []);
+        setTimeout(() => {
+          try {
+            p.destroy();
+          } catch (e) {
+          }
+          h.innerHTML = "";
+        }, 100);
+      };
+      const p = new YT.Player("ytCatP", {
+        width: "200",
+        height: "120",
+        playerVars: { listType: "playlist", list, autoplay: 0, mute: 1 },
+        events: { onReady: () => {
+          let n = 0;
+          const iv = setInterval(() => {
+            const a = p.getPlaylist && p.getPlaylist();
+            if (a && a.length || ++n > 48) {
+              clearInterval(iv);
+              fin(a);
+            }
+          }, 250);
+        }, onError: () => fin([]) }
+      });
+      setTimeout(() => fin([]), 2e4);
+    });
+    if (!ids.length) {
+      $("catSt").textContent = 'No se ha podido leer la lista. Comprueba que sea "P\xFAblica" u "Oculta" (no "Privada").';
+      $("catLoad").disabled = false;
+      return;
+    }
+    const items = ids.map((id) => ({ id, title: "", thumb: "https://i.ytimg.com/vi/" + id + "/mqdefault.jpg" }));
+    let k = 0, done = 0;
+    await Promise.all([0, 1, 2, 3, 4, 5].map(async () => {
+      while (k < items.length) {
+        const it = items[k++];
+        it.title = await oembed(it.id);
+        done++;
+        $("catSt").textContent = "Leyendo canciones (" + done + " de " + items.length + ")\u2026";
+      }
+    }));
+    let ok = items.filter((x) => x.title);
+    if (!ok.length) ok = items.map((x, i) => Object.assign(x, { title: "Canci\xF3n " + (i + 1) }));
+    cfg.ytCat = { list, items: ok, t: Date.now() };
+    save();
+    $("catLoad").disabled = false;
+    $("catSt").textContent = ok.length + " canciones en tu cat\xE1logo" + (ok.length < ids.length ? " (" + (ids.length - ok.length) + " v\xEDdeos borrados o privados se han saltado)" : "") + ".";
+    renderCat2();
+  }
+  $("catLoad").onclick = loadCat;
+  $("catQ").oninput = renderCat2;
+  $("catGrid").onclick = (e) => {
+    const b = e.target.closest("[data-cat]");
+    if (b) catAdd2(b.dataset.cat, $("kName"));
+  };
+  $("kPickBtn").onclick = () => {
+    $("kPick").classList.remove("hidden");
+    $("kpQ").value = "";
+    $("kpGrid").innerHTML = catCards2("");
+    $("kpName").focus();
+  };
+  $("kpClose").onclick = () => $("kPick").classList.add("hidden");
+  $("kpQ").oninput = () => {
+    $("kpGrid").innerHTML = catCards2($("kpQ").value);
+  };
+  $("kpGrid").onclick = (e) => {
+    const b = e.target.closest("[data-cat]");
+    if (b && catAdd2(b.dataset.cat, $("kpName"))) $("kPick").classList.add("hidden");
+  };
+  let shared = null;
+  async function handleShare() {
+    const sp = new URLSearchParams(location.search);
+    const raw = [sp.get("url"), sp.get("text"), sp.get("title")].filter(Boolean).join(" ");
+    if (!raw) return;
+    try {
+      history.replaceState(null, "", location.pathname);
+    } catch (e) {
+    }
+    const id = ytId(raw);
+    if (!id) {
+      toast2("Lo compartido no es un v\xEDdeo de YouTube.");
+      return;
+    }
+    let title = (sp.get("title") || "").trim();
+    if (!title || /^https?:/.test(title)) title = await oembed(id) || "V\xEDdeo de YouTube";
+    shared = { id, title: cleanT(title), thumb: "https://i.ytimg.com/vi/" + id + "/mqdefault.jpg" };
+    $("shImg").src = shared.thumb;
+    $("shTitle").textContent = shared.title;
+    $("shDlg").classList.remove("hidden");
+    $("shName").value = "";
+    setTimeout(() => $("shName").focus(), 200);
+  }
+  $("shOk").onclick = () => {
+    const n = $("shName").value.trim();
+    if (!n) {
+      toast2("Escribe qui\xE9n canta.");
+      $("shName").focus();
+      return;
+    }
+    kq.push({ id: uid(), singer: n, yt: shared });
+    saveKq();
+    renderK2();
+    renderCat2();
+    $("shDlg").classList.add("hidden");
+    tab2("kar");
+    toast2("\xA1" + n + " apuntado! Turno " + kq.length + ".");
+  };
+  $("shName").onkeydown = (e) => {
+    if (e.key === "Enter") $("shOk").click();
+  };
+  $("shNo").onclick = () => $("shDlg").classList.add("hidden");
   $("ytQ").onkeydown = (e) => {
     if (e.key === "Enter") $("ytGo").click();
   };
@@ -3178,6 +3398,10 @@ window.onerror = function(msg, src, line){
   } catch (e) {
   }
   if (LS.get("locked", false)) lock2(false);
+  renderCat2();
+  handleShare();
+  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {
+  });
   wake();
   loadStations().then(() => {
     renderAmbs2();
