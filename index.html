@@ -265,6 +265,7 @@ button:disabled{opacity:.5;cursor:default}
 .shc img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;background:#000}
 .shc b{font-size:20px;line-height:1.2}
 .shc input{font-size:18px}
+#kMsg{position:absolute;left:0;right:0;bottom:6px;text-align:center;color:var(--acc2);font-size:clamp(16px,2vw,22px);font-weight:700;z-index:2;pointer-events:none}
 </style>
 </head>
 <body>
@@ -502,6 +503,7 @@ button:disabled{opacity:.5;cursor:default}
     <div id="kYtBox" class="hidden"><div id="kYt"></div></div>
     <canvas id="kCanvas" width="288" height="192" class="hidden"></canvas>
     <div id="kLyrics"><div id="kDots"></div><div id="kPrev"></div><div id="kNow">Apúntate en la barra</div><div id="kNext"></div><div id="kNext2"></div></div>
+    <div id="kMsg"></div>
     <div id="kCount" class="hidden"></div>
   </div>
   <div id="kPick" class="hidden">
@@ -1014,7 +1016,7 @@ window.onerror = function(msg, src, line){
     $("kEnd").classList.toggle("hidden", !kActive);
     $("kPause").textContent = kPaused ? "Seguir" : "Pausa";
     if (!kActive) {
-      $("kSinger").textContent = kCur ? "\xA1Un aplauso para " + kCur.singer + "!" : "Karaoke";
+      $("kSinger").textContent = kCur ? kCur.failed ? "Lo siento, " + kCur.singer : "\xA1Un aplauso para " + kCur.singer + "!" : "Karaoke";
       $("kSongT").textContent = "";
       $("kCanvas").classList.add("hidden");
       $("kLyrics").classList.remove("hidden");
@@ -1071,7 +1073,7 @@ window.onerror = function(msg, src, line){
       };
       step();
     });
-  }, kEnded2 = function() {
+  }, kEnded2 = function(noClap) {
     const wasYt = kIsYt;
     kActive = false;
     setVoice2();
@@ -1085,7 +1087,8 @@ window.onerror = function(msg, src, line){
       $("kYtBox").classList.add("hidden");
       $("kLyrics").classList.remove("hidden");
     }
-    applause2();
+    if (!noClap) applause2();
+    else if (kCur) kCur.failed = true;
     renderKv2();
     renderK2();
     setTimeout(() => {
@@ -2399,6 +2402,7 @@ window.onerror = function(msg, src, line){
     renderJb2();
   });
   const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
+  let ytPlayed = false;
   let kTrack = null, kIsYt = false, ytP = null, ytReady = null, ytRes = [];
   let kq = LS.get("kq", []), kActive = false, kCur = null, kvOpen = false, kLrc = null, kLast = -1, kVoiceOff = false, kPaused = false;
   const saveKq = () => LS.set("kq", kq);
@@ -2634,15 +2638,33 @@ window.onerror = function(msg, src, line){
             res();
           },
           onStateChange: (e) => {
-            if (e.data === 0 && kIsYt) kEnded2();
+            if (e.data === 1) {
+              ytPlayed = true;
+              $("kMsg").textContent = "";
+            }
+            if (e.data === 0 && kIsYt) kEnded2(!ytPlayed);
             kPaused = e.data === 2;
             renderKv2();
           },
           onError: (e) => {
             const m = { 2: "enlace no v\xE1lido", 5: "error del reproductor", 100: "el v\xEDdeo no existe o es privado", 101: "el due\xF1o no permite verlo fuera de YouTube", 150: "el due\xF1o no permite verlo fuera de YouTube", 153: "abre la app desde su direcci\xF3n web, no como archivo" };
-            toast2("No se puede reproducir este v\xEDdeo: " + (m[e.data] || "error " + e.data) + ". Prueba con otro.");
-            if (kIsYt) kEnded2();
             res();
+            if (!kIsYt) return;
+            const alts = kCur && kCur.yt && kCur.yt.alts || [];
+            if ((e.data === 101 || e.data === 150 || e.data === 100 || e.data === 5) && alts.length) {
+              const nx = alts.shift();
+              kCur.yt.id = nx.id || nx;
+              $("kMsg").textContent = "Esa versi\xF3n no se deja ver aqu\xED. Probando otra\u2026";
+              try {
+                ytP.loadVideoById(kCur.yt.id);
+              } catch (x) {
+              }
+              return;
+            }
+            $("kMsg").textContent = "No se puede reproducir: " + (m[e.data] || "error " + e.data) + ". Elige otra versi\xF3n de la canci\xF3n.";
+            setTimeout(() => {
+              if (kIsYt && !ytPlayed) kEnded2(true);
+            }, 4500);
           }
         }
       });
@@ -2675,6 +2697,8 @@ window.onerror = function(msg, src, line){
     await countdown2(3);
     kActive = true;
     kIsYt = true;
+    ytPlayed = false;
+    $("kMsg").textContent = "";
     $("kLyrics").classList.add("hidden");
     renderKv2();
     renderK2();
@@ -2766,7 +2790,28 @@ window.onerror = function(msg, src, line){
     const j = await tfetch(s.u + "/api/v1/search?type=video&q=" + encodeURIComponent(q));
     return (j || []).filter((x) => x.type === "video" && x.videoId).slice(0, 16).map((x) => ({ id: x.videoId, title: x.title, ch: x.author || "", thumb: "https://i.ytimg.com/vi/" + x.videoId + "/mqdefault.jpg", dur: durS(x.lengthSeconds) }));
   }
+  async function embOk(id) {
+    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const to = setTimeout(() => ctrl && ctrl.abort(), 4e3);
+    try {
+      const r = await fetch("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + id), ctrl ? { signal: ctrl.signal } : {});
+      return r.ok ? true : r.status === 401 || r.status === 403 || r.status === 404 ? false : null;
+    } catch (e) {
+      return null;
+    } finally {
+      clearTimeout(to);
+    }
+  }
   async function ytFind(q) {
+    const raw = await ytFindRaw(q);
+    const ok = await Promise.all(raw.map((v) => embOk(v.id)));
+    const good = raw.filter((v, i) => ok[i] !== false);
+    good.forEach((v, i) => {
+      v.alts = good.filter((x, j) => j !== i).slice(0, 4).map((x) => x.id);
+    });
+    return good;
+  }
+  async function ytFindRaw(q) {
     const query = /karaoke/i.test(q) ? q : q + " karaoke";
     if (cfg.ytKey) {
       const r = await fetch("https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=16&q=" + encodeURIComponent(query) + "&key=" + encodeURIComponent(cfg.ytKey));
@@ -2974,7 +3019,7 @@ window.onerror = function(msg, src, line){
       return;
     }
     const v = kpRes[+k.dataset.kp];
-    kq.push({ id: uid(), singer: n, yt: { id: v.id, title: cleanT(v.title), thumb: v.thumb } });
+    kq.push({ id: uid(), singer: n, yt: { id: v.id, title: cleanT(v.title), thumb: v.thumb, alts: v.alts || [] } });
     saveKq();
     $("kpName").value = "";
     renderK2();
@@ -3038,7 +3083,7 @@ window.onerror = function(msg, src, line){
     const b = e.target.closest("[data-yt]");
     if (!b) return;
     const v = ytRes[+b.dataset.yt];
-    if (ytAdd2({ id: v.id, title: cleanT(v.title), thumb: v.thumb })) {
+    if (ytAdd2({ id: v.id, title: cleanT(v.title), thumb: v.thumb, alts: v.alts || [] })) {
       $("ytRes").innerHTML = "";
       $("ytQ").value = "";
     }
