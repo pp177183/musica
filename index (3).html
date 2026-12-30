@@ -1,0 +1,3579 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14121f">
+<title>Música</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#14121f;--panel:#1e1b2e;--line:#2e2a45;--ink:#f3f1ff;--mut:#a29cc4;--acc:#ff6b4a;--acc2:#ffd166}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden;padding-bottom:160px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-height:46px}
+textarea{width:100%;resize:vertical}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.hidden{display:none!important}
+h2{font-size:20px;margin:26px 0 10px}
+h2:first-child{margin-top:4px}
+.hint{color:var(--mut);font-size:15px;margin:0 0 14px}
+
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:12px;max-width:1240px;margin:0 auto;padding:12px 18px 6px}
+h1{font-size:28px;line-height:1.05;margin:0;font-weight:800;letter-spacing:-.5px}
+#status{flex:1;color:var(--acc2);font-size:14px}
+.hbtn{padding:10px 16px;border-radius:12px;border:1px solid var(--line);min-height:46px;font-weight:600;font-size:15px}
+#mute.on{background:var(--acc2);color:#14121f;border-color:var(--acc2)}
+#tabs{display:flex;gap:4px;overflow-x:auto;max-width:1240px;margin:0 auto;padding:4px 14px 10px}
+#tabs button{flex:none;padding:10px 18px;border-radius:10px;min-height:44px;font-weight:600;color:var(--mut)}
+#tabs button.on{background:var(--acc);color:#fff}
+main{max-width:1240px;margin:0 auto;padding:16px 18px}
+
+.quick{display:flex;gap:8px;overflow-x:auto;margin-bottom:14px}
+.quick button{flex:none;padding:10px 18px;border-radius:12px;background:var(--panel);border:1px solid var(--line);min-height:48px;font-weight:600}
+.quick button.on{border-color:var(--acc);color:var(--acc)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.bar input{flex:1 1 260px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
+.chips button{flex:none;padding:8px 16px;border-radius:999px;border:1px solid var(--line);min-height:44px;color:var(--mut)}
+.chips button.on{border-color:var(--acc2);color:var(--acc2)}
+.msg{color:var(--mut);padding:30px 0;text-align:center}
+.msg button{display:block;margin:14px auto 0;padding:10px 20px;border-radius:12px;background:var(--acc);color:#fff;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.st{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px;min-height:72px;cursor:pointer}
+.st.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.logo{width:52px;height:52px;flex:none;border-radius:12px;background:#2a2640;display:flex;align-items:center;justify-content:center;overflow:hidden;font-weight:800;color:var(--acc2);font-size:20px}
+.logo img{width:100%;height:100%;object-fit:contain;background:#fff}
+.st .t{flex:1}
+.st b,.now b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st small,.now small{display:block;color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fav{width:44px;height:44px;flex:none;font-size:22px;color:var(--mut);border-radius:10px}
+.fav.on{color:var(--acc2)}
+
+.pick{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;align-items:center}
+.big{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:13px 22px;border-radius:14px;background:var(--acc);color:#fff;font-weight:700;min-height:50px;cursor:pointer}
+.ghost{padding:12px 18px;border-radius:14px;border:1px solid var(--line);min-height:48px;color:var(--mut)}
+.ghost.on{border-color:var(--acc2);color:var(--acc2)}
+.ghost.sm{padding:8px 14px;min-height:44px;font-size:15px}
+#uCount{color:var(--mut);font-size:15px}
+.tracks{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.tracks li{border-bottom:1px solid var(--line)}
+.tracks li:last-child{border-bottom:0}
+.tracks button{display:flex;width:100%;gap:14px;align-items:center;padding:12px 16px;min-height:54px;text-align:left}
+.tracks .n{width:30px;color:var(--mut);font-size:14px;text-align:right;flex:none}
+.tracks .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tracks li.on{background:#2a2245}
+.tracks li.on .nm{color:var(--acc2);font-weight:700}
+.empty{border:2px dashed var(--line);border-radius:20px;padding:40px 20px;text-align:center;color:var(--mut)}
+.empty strong{display:block;color:var(--ink);font-size:22px;margin-bottom:6px}
+
+.ambs{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-bottom:18px}
+.amb{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.amb.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.ambGo{display:block;width:100%;text-align:left;padding:18px 18px 12px}
+.ambGo b{display:block;font-size:24px;line-height:1.1}
+.amb.on .ambGo b{color:var(--acc)}
+.ambGo small{display:block;color:var(--mut);font-size:14px;margin-top:4px}
+.ambEd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 14px 14px}
+.ambEd label{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:14px;flex:1 1 100%}
+.ambEd input[type=range]{flex:1;accent-color:var(--acc);min-height:0;padding:0;border:0;background:none}
+.addrow{display:flex;gap:10px;flex-wrap:wrap}
+.addrow input{flex:1 1 220px}
+
+.sw{display:flex;align-items:center;gap:10px;min-height:46px;cursor:pointer}
+.sw input{width:24px;height:24px;min-height:0;accent-color:var(--acc)}
+.row2{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.row2 label,.srow label,.mline label{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:15px}
+.days{display:flex;gap:4px;flex-wrap:wrap}
+.day{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);color:var(--mut);font-weight:700;font-size:14px}
+.day.on{background:var(--acc2);border-color:var(--acc2);color:#14121f}
+.srow,.mrow{display:flex;gap:12px;flex-wrap:wrap;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.mrow{flex-direction:column;align-items:stretch}
+.mrow.off{opacity:.6}
+.mline{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.mline input[type=text]{width:160px}
+.setgrid{display:grid;gap:10px;max-width:720px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.card p{margin:4px 0 10px;color:var(--mut);font-size:15px}
+.card .row2{margin:0}
+.card input[type=range]{flex:1;accent-color:var(--acc);padding:0;border:0;background:none;min-height:0}
+
+.player{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#0e0c18;border-top:1px solid var(--line);padding:10px 18px calc(12px + env(safe-area-inset-bottom))}
+.pin{max-width:1240px;margin:0 auto}
+.row{display:flex;align-items:center;gap:14px}
+.now{flex:1;display:flex;align-items:center;gap:12px}
+.now .logo{width:56px;height:56px}
+.now b{font-size:17px}
+.ctl{display:flex;align-items:center;gap:6px}
+.ctl button{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.ctl button svg{width:26px;height:26px;fill:currentColor}
+.ctl .pp{width:64px;height:64px;background:var(--acc);color:#fff}
+.ctl .pp svg{width:32px;height:32px}
+.side{display:flex;align-items:center;gap:10px}
+.side input[type=range]{width:120px;accent-color:var(--acc);padding:0;border:0;background:none;min-height:0}
+.sleep{padding:8px 12px;border-radius:10px;border:1px solid var(--line);color:var(--mut);font-size:14px;min-height:44px}
+.sleep.on{border-color:var(--acc2);color:var(--acc2)}
+.prog{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mut);margin-top:6px}
+.prog input{flex:1;accent-color:var(--acc);padding:0;border:0;background:none;min-height:0}
+.live{display:inline-flex;align-items:center;gap:6px;color:var(--acc);font-weight:700;font-size:13px}
+.live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--acc)}
+
+#toast{position:fixed;left:50%;bottom:130px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:20;background:var(--acc2);color:#14121f;font-weight:600;padding:12px 20px;border-radius:14px;max-width:90vw;transition:.25s}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#gate{position:fixed;inset:0;z-index:30;background:rgba(10,8,20,.85);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;color:#fff;text-align:center;padding:30px;width:100%}
+
+#lock{position:fixed;inset:0;z-index:25;background:radial-gradient(circle at 70% 20%,#3a1f3f,#14121f 60%);display:flex;flex-direction:column;justify-content:center;padding:40px 6vw;gap:6px}
+#lClock{font-size:clamp(70px,16vw,180px);font-weight:800;line-height:.95;letter-spacing:-3px}
+#lDate{font-size:22px;color:var(--mut);text-transform:capitalize;margin-bottom:5vh}
+.lk{font-size:14px;color:var(--acc);font-weight:700;letter-spacing:.5px}
+#lTitle{font-size:clamp(30px,5vw,56px);font-weight:800;line-height:1.05}
+#lSub{font-size:20px;color:var(--mut)}
+#lAmb{display:inline-block;margin-top:14px;color:var(--acc2);font-weight:700;font-size:18px}
+#lNext{color:var(--mut);font-size:16px;margin-top:4px}
+#lMsg{margin-top:20px;font-size:26px;font-weight:700;color:var(--acc2)}
+#lUnlock{position:absolute;right:20px;bottom:20px;padding:12px 18px;border-radius:12px;border:1px solid var(--line);color:var(--mut);font-size:15px}
+#pad{position:absolute;inset:0;background:rgba(10,8,20,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+#pinDots{font-size:34px;letter-spacing:12px}
+#pinDots.bad{color:var(--acc)}
+.keys{display:grid;grid-template-columns:repeat(3,84px);gap:12px}
+.keys button{height:84px;border-radius:50%;background:var(--panel);font-size:30px;font-weight:700}
+
+@media(max-width:700px){h1{font-size:22px}#lockBtn{display:none}.side{display:none}.now .logo{width:46px;height:46px}.ctl button{width:46px;height:46px}.ctl .pp{width:56px;height:56px}}
+
+.jbhead{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.qlist{list-style:none;margin:0 0 10px;padding:0;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.qlist li{display:flex;gap:12px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line);min-height:56px}
+.qlist li:last-child{border-bottom:0}
+.qlist .n{color:var(--acc2);font-weight:800;width:24px}
+.qlist .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qlist .none{color:var(--mut)}
+.jblist{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:2px 16px;max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:16px;padding:8px 14px}
+.jblist .sw{font-size:15px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#jbv{position:fixed;inset:0;z-index:26;background:var(--bg);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr)}
+.jvside{background:radial-gradient(circle at 30% 10%,#4a1f33,#1a1428 70%);padding:36px 30px;display:flex;flex-direction:column;gap:4px;position:relative}
+.jvtitle{font-size:clamp(34px,4.5vw,54px);font-weight:800;line-height:1;margin-bottom:30px;color:var(--acc2)}
+#jvNow{font-size:clamp(24px,3vw,36px);font-weight:800;line-height:1.1}
+#jvNowA{color:var(--mut);font-size:18px}
+#jvQueue{margin:6px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+#jvQueue li{display:flex;gap:12px;font-size:18px}
+#jvQueue li span{color:var(--acc);font-weight:800;width:22px;flex:none}
+#jvQueue .more{color:var(--mut);font-size:16px}
+#jvExit{position:absolute;left:24px;bottom:20px;color:var(--mut);font-size:14px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;min-height:44px}
+.jvmain{display:flex;flex-direction:column;padding:24px;gap:14px;overflow:hidden}
+#jvQ{font-size:20px;min-height:58px;border-radius:16px;padding:12px 20px}
+#jvList{overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;align-content:start;padding-bottom:20px}
+.jt{display:flex;align-items:center;gap:12px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;min-height:76px}
+.jt span{flex:1;overflow:hidden}
+.jt b{display:block;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jt small{display:block;color:var(--mut);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jt em{font-style:normal;font-weight:800;color:#fff;background:var(--acc);border-radius:10px;padding:8px 14px;flex:none}
+.jt.inq{opacity:.55}
+.jt.inq em{background:none;color:var(--acc2)}
+#jvList .none{color:var(--mut);font-size:18px}
+#jbToast{position:fixed;left:50%;top:30px;transform:translate(-50%,-20px);opacity:0;pointer-events:none;background:var(--acc2);color:#14121f;font-weight:800;font-size:22px;padding:16px 28px;border-radius:16px;max-width:90vw;text-align:center;transition:.25s;z-index:27}
+#jbToast.on{opacity:1;transform:translate(-50%,0)}
+#pad{z-index:40;position:fixed}
+@media(max-width:800px){#jbv{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.jvside{padding:18px 18px 60px}.jvtitle{margin-bottom:10px}#jvQueue{display:none}}
+
+.listbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 12px}
+.listbar label{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:15px}
+.listbar select{max-width:260px}
+.listbar input{flex:0 1 220px}
+.grow{flex:1}
+.cv{width:40px;height:40px;flex:none;border-radius:8px;background:#2a2640;display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--acc2);font-size:16px}
+.cv img{width:100%;height:100%;object-fit:cover}
+.tracks .nm small{display:block;color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis}
+.tracks .none{padding:20px;color:var(--mut)}
+.pickrow{display:flex;gap:14px;align-items:center;padding:10px 16px;min-height:56px;cursor:pointer}
+.pickrow input{width:24px;height:24px;min-height:0;accent-color:var(--acc);flex:none}
+.stats{list-style:none;margin:0 0 6px;padding:0;display:flex;flex-direction:column;gap:6px;max-width:760px}
+.stats li{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 40px;gap:12px;align-items:center;font-size:15px}
+.stats .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stats .bar{height:10px;background:var(--panel);border-radius:6px;overflow:hidden;display:block}
+.stats .bar i{display:block;height:100%;background:var(--acc);border-radius:6px}
+.stats b{text-align:right;color:var(--acc2)}
+.stats .none{display:block;color:var(--mut)}
+#jvCover{width:min(220px,30vw);aspect-ratio:1;border-radius:18px;background:#2a2640;display:flex;align-items:center;justify-content:center;font-size:60px;color:var(--acc2);overflow:hidden;margin:8px 0 12px;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+#jvCover img{width:100%;height:100%;object-fit:cover}
+.jt .cv{width:52px;height:52px;border-radius:10px}
+#jvQueue small{color:var(--mut)}
+@media(max-width:800px){#jvCover{display:none}}
+
+#kv{position:fixed;inset:0;z-index:28;background:radial-gradient(ellipse at 50% 0%,#3b1d5e,#0d0a18 70%);display:flex;flex-direction:column;padding:24px 4vw}
+.ktop{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
+#kSinger{font-size:clamp(30px,4.5vw,56px);font-weight:800;line-height:1.05;color:var(--acc2)}
+#kSongT{font-size:clamp(16px,2vw,22px);color:var(--mut);text-align:right}
+.kstage{flex:1;display:flex;align-items:center;justify-content:center;position:relative;min-height:0;padding:20px 0}
+#kCanvas{height:100%;max-width:100%;aspect-ratio:3/2;image-rendering:pixelated;border-radius:12px;background:#000}
+#kLyrics{text-align:center;display:flex;flex-direction:column;gap:2vh;width:100%}
+#kPrev{font-size:clamp(18px,2.6vw,32px);color:#6f6890}
+#kNow{--p:0%;font-size:clamp(32px,5.6vw,78px);font-weight:800;line-height:1.15;background:linear-gradient(90deg,var(--acc2) var(--p),#fff var(--p));-webkit-background-clip:text;background-clip:text;color:transparent}
+#kNext{font-size:clamp(22px,3.4vw,44px);color:#d9d4f2;font-weight:600}
+#kNext2{font-size:clamp(18px,2.6vw,32px);color:#8e87b0}
+#kCount{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(120px,25vw,300px);font-weight:800;color:var(--acc);background:rgba(13,10,24,.7)}
+.kbot{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+#kUpNext{font-size:clamp(16px,2vw,22px);color:var(--mut)}
+#kUpNext b{color:#fff}
+.kbtns{display:flex;gap:8px;flex-wrap:wrap}
+.kbtns button:not(.big){padding:10px 16px;border-radius:12px;border:1px solid var(--line);color:var(--mut);min-height:46px;background:rgba(0,0,0,.25)}
+
+.lres:empty{display:none}
+.lres li{align-items:center}
+.lres .nm{white-space:normal}
+.lres small{display:block;color:var(--mut);font-size:13px}
+.lres .pv{font-style:italic;color:#8e87b0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lres li.off{opacity:.55}
+button:disabled{opacity:.5;cursor:default}
+
+#kDots{font-size:clamp(28px,4vw,48px);color:var(--acc);letter-spacing:14px;min-height:1.2em}
+.koff{display:inline-flex;align-items:center;gap:6px;margin-right:8px}
+#kOffV{min-width:64px;text-align:center;color:var(--acc2);font-weight:700}
+#ks{position:fixed;inset:0;z-index:29;background:#0d0a18;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:30px;text-align:center}
+#ksPrev{color:#6f6890;font-size:clamp(18px,2.4vw,28px)}
+#ksNow{font-size:clamp(30px,5vw,64px);font-weight:800;color:var(--acc2);line-height:1.1}
+#ksNext{color:#bdb6df;font-size:clamp(20px,2.8vw,34px)}
+#ksMark{width:min(420px,80vw);height:150px;border-radius:30px;background:var(--acc);color:#fff;font-size:44px;font-weight:800;margin:10px 0;touch-action:manipulation}
+#ksMark:active{transform:scale(.97)}
+
+.warn{color:var(--acc2)}
+.ytgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:10px;margin:12px 0}
+.ytc{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px}
+.ytc img{width:104px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;flex:none;background:#2a2640}
+.ytc div{flex:1;overflow:hidden}
+.ytc b{display:block;font-size:15px;line-height:1.25;max-height:2.5em;overflow:hidden}
+.ytc small{display:block;color:var(--mut);font-size:13px}
+.ytc .big{padding:10px 14px;min-height:44px;font-size:15px}
+.ytgrid a{color:var(--acc2)}
+.ytb{display:inline-block;background:#e62117;color:#fff;font-size:11px;font-weight:800;border-radius:5px;padding:1px 6px;vertical-align:2px}
+#kYtBox{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+#kYtBox #kYt,#kYtBox iframe{width:100%;height:100%;max-width:calc((100vh - 200px) * 16 / 9);border:0;border-radius:12px;background:#000}
+
+.ytc.inq{opacity:.55}
+#kPick{position:absolute;inset:0;z-index:3;background:rgba(13,10,24,.97);padding:24px 4vw;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.kph{display:flex;justify-content:space-between;align-items:center}
+.kph b{font-size:28px;color:var(--acc2)}
+.kph button{padding:10px 16px;border-radius:12px;border:1px solid var(--line);color:var(--mut);min-height:46px}
+#kPick .ytgrid{overflow-y:auto;flex:1;align-content:start}
+#kpName,#kpQ{font-size:18px}
+#shDlg{position:fixed;inset:0;z-index:45;background:rgba(10,8,20,.85);display:flex;align-items:center;justify-content:center;padding:20px}
+.shc{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:22px;width:min(440px,100%);display:flex;flex-direction:column;gap:12px}
+.shc img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;background:#000}
+.shc b{font-size:20px;line-height:1.2}
+.shc input{font-size:18px}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>Música</h1>
+    <span id="status"></span>
+    <button id="mute" class="hbtn">Silenciar</button>
+    <button id="lockBtn" class="hbtn">Bloquear</button>
+  </div>
+  <nav id="tabs">
+    <button data-tab="radio" class="on">Radio</button>
+    <button data-tab="usb">USB</button>
+    <button data-tab="jb">Rocola</button>
+    <button data-tab="kar">Karaoke</button>
+    <button data-tab="amb">Ambientes</button>
+    <button data-tab="sch">Horario</button>
+    <button data-tab="msg">Avisos</button>
+    <button data-tab="set">Ajustes</button>
+  </nav>
+</header>
+
+<main>
+  <section id="v-radio">
+    <div class="quick" id="ambQuick"></div>
+    <div class="bar"><input id="q" type="search" placeholder="Buscar emisora, ciudad o estilo…" autocomplete="off"></div>
+    <div class="chips" id="chips"></div>
+    <div id="rMsg" class="msg">Cargando emisoras de España…</div>
+    <div id="grid" class="grid"></div>
+  </section>
+
+  <section id="v-usb" class="hidden">
+    <div class="pick">
+      <label class="big" for="files">Añadir canciones del USB</label>
+      <input id="files" type="file" accept="audio/*,.mp3,.m4a,.aac,.flac,.ogg,.wav,.opus,.lrc,.cdg" multiple hidden>
+      <button id="shuf" class="ghost">Aleatorio</button>
+      <button id="rep" class="ghost">Repetir todo</button>
+      <button id="clear" class="ghost">Vaciar lista</button>
+      <span id="uCount"></span>
+    </div>
+    <div id="listBar" class="listbar hidden">
+      <label>Lista <select id="listSel"></select></label>
+      <button id="listEdit" class="ghost sm">Elegir canciones</button>
+      <button id="listDel" class="ghost sm">Borrar lista</button>
+      <span class="grow"></span>
+      <input id="listName" placeholder="Nueva lista, ej.: Navidad">
+      <button id="listNew" class="ghost sm">Crear lista</button>
+    </div>
+    <div id="uEmpty" class="empty"><strong>Conecta el USB a la tablet</strong>Pulsa "Añadir canciones del USB", entra en el pendrive y selecciona las canciones. Se guardan en la tablet, así que solo hace falta hacerlo una vez.</div>
+    <ul id="tracks" class="tracks hidden"></ul>
+  </section>
+
+  <section id="v-jb" class="hidden">
+    <div class="jbhead">
+      <div><h2>Rocola</h2><p class="hint">Tus invitados eligen las canciones en la tablet. Para salir de la rocola hace falta el PIN.</p></div>
+      <button id="jbOpen" class="big">Abrir la rocola</button>
+    </div>
+    <h2>Peticiones en cola</h2>
+    <ul id="jbQueue" class="qlist"></ul>
+    <div class="row2"><button id="jbClear" class="ghost sm">Vaciar peticiones</button></div>
+    <h2>Normas</h2>
+    <div class="row2">
+      <label>Espera entre peticiones <input id="jbWait" type="number" min="0" max="3600" style="width:100px"> s</label>
+      <label>Máximo en cola <input id="jbMaxI" type="number" min="1" max="200" style="width:90px"></label>
+    </div>
+    <label class="sw"><input type="checkbox" id="jbRadio"> Si está sonando la radio, cortarla para poner la petición y volver a la radio después</label>
+    <h2>Lo más pedido</h2>
+    <ol id="stReq" class="stats"></ol>
+    <h2>Lo que más ha sonado</h2>
+    <ol id="stPlay" class="stats"></ol>
+    <div class="row2"><button id="stReset" class="ghost sm">Poner a cero</button></div>
+    <h2>Canciones que pueden elegir</h2>
+    <p class="hint" id="jbCount"></p>
+    <div class="row2"><button id="jbAll" class="ghost sm">Todas</button><button id="jbNone" class="ghost sm">Ninguna</button></div>
+    <div id="jbList" class="jblist"></div>
+  </section>
+
+  <section id="v-kar" class="hidden">
+    <div class="jbhead">
+      <div><h2>Karaoke</h2><p class="hint">Apunta a los cantantes, abre la pantalla de karaoke (mejor en la TV) y dale a "Empezar siguiente".</p></div>
+      <button id="kOpen" class="big">Abrir pantalla de karaoke</button>
+    </div>
+    <h2>Apuntar a un cantante</h2>
+    <div class="addrow">
+      <input id="kName" placeholder="Nombre de quien canta" autocomplete="off">
+      <input id="kSearch" type="search" placeholder="Buscar canción" autocomplete="off">
+    </div>
+    <div class="addrow" style="margin-top:10px">
+      <select id="kSong" style="flex:1 1 300px"></select>
+      <label class="sw"><input type="checkbox" id="kNoVoice" checked> Quitar la voz</label>
+      <button id="kAdd" class="big">Apuntar</button>
+    </div>
+    <h2>Tu catálogo de karaoke</h2>
+    <p class="hint">Crea en YouTube una lista con tus vídeos de karaoke favoritos (Pública u Oculta) y compártela con la app (Compartir → Música): se carga sola. Tus amigos podrán elegir de ella con un toque, también desde la pantalla de karaoke con el botón "Apuntarme". Si añades vídeos a la lista en YouTube, pulsa "Actualizar".</p>
+    <div class="addrow"><input id="catUrl" type="url" placeholder="Enlace de tu lista de YouTube (con list=…)" autocomplete="off"><button id="catPaste" class="ghost">Pegar enlace copiado</button><button id="catLoad" class="big">Cargar / Actualizar</button></div>
+    <p id="catSt" class="hint" style="margin-top:8px"></p>
+    <input id="catQ" type="search" class="hidden" placeholder="Buscar en tu catálogo…" autocomplete="off" style="width:100%">
+    <div id="catGrid" class="ytgrid"></div>
+    <div id="ytCatHolder" style="position:fixed;left:-9999px;top:0;width:200px;height:120px;overflow:hidden"></div>
+    <h2>Buscar en YouTube</h2>
+    <p class="hint">Escribe el nombre arriba y la canción aquí (se añade "karaoke" sola). Toca Apuntar en el vídeo que quieras. La letra va en el vídeo, así que siempre cuadra.</p>
+    <p id="ytWarn" class="hint warn hidden">Ahora tienes la app abierta como archivo, y así YouTube no deja reproducir los vídeos. Ábrela desde su dirección web (te explico cómo publicarla gratis).</p>
+    <div class="addrow"><input id="ytQ" type="search" placeholder="Canción o artista" autocomplete="off"><button id="ytPaste" class="ghost">Pegar enlace copiado</button><button id="ytGo" class="big">Buscar</button></div>
+    <div id="ytRes" class="ytgrid"></div>
+    <h2>Turnos</h2>
+    <ul id="kQueue" class="qlist"></ul>
+    <div class="row2"><button id="kStartBtn" class="big">Empezar siguiente</button></div>
+    <h2>Letras y pistas de karaoke</h2>
+    <p class="hint">Añade archivos <b>.lrc</b> (letra con tiempos) o <b>.cdg</b> (pistas de karaoke MP3+G). Se unen solos a la canción que tenga el mismo nombre de archivo. También puedes añadirlos junto con los MP3 desde la pestaña USB.</p>
+    <label class="ghost" for="kFiles" style="display:inline-flex;align-items:center;cursor:pointer">Añadir letras o pistas .cdg</label>
+    <input id="kFiles" type="file" multiple hidden accept=".lrc,.cdg,.txt">
+    <p id="kInfo" class="hint" style="margin-top:12px"></p>
+    <h2>Buscar letras en internet</h2>
+    <p class="hint">Busca letras sincronizadas en LRCLIB, una base de datos gratuita.</p>
+    <div class="addrow">
+      <select id="kLSong" style="flex:1 1 280px"></select>
+      <input id="kLQ" type="search" placeholder="Artista y canción" autocomplete="off" style="flex:1 1 220px">
+      <button id="kLGo" class="big">Buscar letra</button>
+    </div>
+    <ul id="kLRes" class="qlist lres" style="margin-top:12px"></ul>
+    <div class="row2"><button id="kLAll" class="ghost sm">Buscar letra para todas</button></div>
+    <p id="kLStatus" class="hint"></p>
+    <h2>Sincronizar la letra a mano</h2>
+    <p class="hint">Para que cuadre al 100 %: elige la canción arriba, carga o pega la letra (una frase por línea) y pulsa "Empezar a marcar". Suena la canción y tú tocas MARCAR (o la barra espaciadora) justo cuando empieza cada frase. Se guarda sola.</p>
+    <textarea id="kSyncTxt" rows="6" placeholder="Pega aquí la letra, una frase por línea"></textarea>
+    <div class="row2"><button id="kSyncLoad" class="ghost sm">Cargar la letra que ya tiene</button><button id="kSyncGo" class="big">Empezar a marcar</button></div>
+  </section>
+
+  <section id="v-amb" class="hidden">
+    <p class="hint">Toca un ambiente para ponerlo al momento. Cada uno guarda una emisora (o las canciones del USB) y su volumen.</p>
+    <div id="ambs" class="ambs"></div>
+    <h2>Nuevo ambiente</h2>
+    <p class="hint">Pon a sonar lo que quieras guardar, ajusta el volumen y dale un nombre.</p>
+    <div class="addrow"><input id="ambName" placeholder="Ej.: Cena con amigos"><button id="ambAdd" class="big">Crear con lo que suena</button></div>
+  </section>
+
+  <section id="v-sch" class="hidden">
+    <h2>Horario</h2>
+    <label class="sw"><input type="checkbox" id="hOn"> Apagar la música fuera de este horario (baja poco a poco al terminar)</label>
+    <div class="row2"><label>Empieza <input type="time" id="hOpen"></label><label>Termina <input type="time" id="hClose"></label></div>
+    <div id="hDays"></div>
+    <h2>Programación del día</h2>
+    <label class="sw"><input type="checkbox" id="sOn"> Cambiar de ambiente automáticamente a estas horas</label>
+    <p class="hint">Si tocas algo a mano, se respeta hasta la siguiente franja.</p>
+    <div id="sched"></div>
+    <button id="sAdd" class="ghost">Añadir franja</button>
+  </section>
+
+  <section id="v-msg" class="hidden">
+    <h2>Aviso ahora</h2>
+    <p class="hint">Baja la música, suena un "ding-dong", lo lee en voz alta y vuelve a subir.</p>
+    <textarea id="quick" rows="2" placeholder="Ej.: Se ha dejado unas llaves en la barra"></textarea>
+    <div class="row2"><button id="quickGo" class="big">Decir ahora</button></div>
+    <h2>Avisos programados</h2>
+    <p class="hint">Pon una o varias horas separadas por comas.</p>
+    <div id="msgs"></div>
+    <button id="mAdd" class="ghost">Añadir aviso</button>
+  </section>
+
+  <section id="v-set" class="hidden">
+    <div class="setgrid">
+      <div class="card"><b>Emisora de reserva</b><p>Si una emisora se corta y no vuelve tras 3 intentos, salta a esta: <strong id="backupName"></strong>.</p>
+        <div class="row2"><button id="backupSet" class="ghost sm">Usar la que suena ahora</button><button id="backupClr" class="ghost sm">Quitar</button></div></div>
+      <div class="card"><b>Clave de YouTube (opcional)</b><p>Para buscar vídeos de karaoke desde la app. Es gratis: en console.cloud.google.com crea un proyecto, activa "YouTube Data API v3" y crea una "clave de API". Sin clave puedes pegar enlaces igualmente.</p>
+        <div class="row2"><input id="setYt" type="password" placeholder="Pega aquí la clave" autocomplete="off" style="flex:1"></div></div>
+      <div class="card"><b>Retardo de los altavoces (karaoke)</b><p>Si usas altavoces Bluetooth, el sonido llega tarde y la letra parece adelantada. Sube este valor hasta que cuadre (Bluetooth suele estar entre 150 y 300 ms).</p>
+        <div class="row2"><input id="setLat" type="range" min="0" max="600" step="10"><span id="latV"></span></div></div>
+      <div class="card"><b>Fundido entre canciones</b><p>Mezcla el final de una canción con el principio de la siguiente.</p>
+        <div class="row2"><input id="setFade" type="range" min="0" max="10" step="1"><span id="fadeV"></span></div></div>
+      <div class="card"><label class="sw"><input type="checkbox" id="setLevel"> <b>Igualar el volumen de las canciones</b></label><p>Evita que unas suenen mucho más altas que otras. Las emisoras ya vienen igualadas.</p></div>
+      <div class="card"><label class="sw"><input type="checkbox" id="setSave"> <b>Guardar las canciones en la tablet</b></label><p>Así no hace falta volver a elegirlas cada día.</p></div>
+      <div class="card"><label class="sw"><input type="checkbox" id="setAwake"> <b>Mantener la pantalla encendida</b></label><p>Recomendado con la tablet enchufada: así los horarios y avisos funcionan siempre.</p></div>
+      <div class="card"><b>PIN de bloqueo</b><p>Para que nadie toque la tablet en una fiesta (o los niños). De fábrica es 0000.</p>
+        <div class="row2"><input id="pinNew" type="password" inputmode="numeric" maxlength="4" placeholder="Nuevo PIN" autocomplete="off"><button id="pinSave" class="ghost sm">Guardar PIN</button><button id="lockNow" class="big">Bloquear ahora</button></div></div>
+      <div class="card"><b>Copia de la configuración</b><p>Para pasar ambientes, horarios y avisos a otra tablet.</p>
+        <textarea id="cfgBox" rows="2" placeholder="Pega aquí una configuración copiada"></textarea>
+        <div class="row2"><button id="cfgCopy" class="ghost sm">Copiar la de esta tablet</button><button id="cfgLoad" class="ghost sm">Cargar la pegada</button></div></div>
+    </div>
+  </section>
+</main>
+
+<div class="player">
+  <div class="pin">
+    <div class="row">
+      <div class="now">
+        <div class="logo" id="nLogo">♪</div>
+        <div><b id="nTitle">Nada sonando</b><small id="nSub">Elige una emisora, tus canciones o un ambiente</small></div>
+      </div>
+      <div class="ctl">
+        <button id="prev" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zM9.5 12 18 6v12z"/></svg></button>
+        <button id="pp" class="pp" aria-label="Reproducir"><svg viewBox="0 0 24 24"><path id="ppIcon" d="M8 5v14l11-7z"/></svg></button>
+        <button id="next" aria-label="Siguiente"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg></button>
+      </div>
+      <div class="side">
+        <button id="sleep" class="sleep" title="Apagar automáticamente">Apagado: no</button>
+        <input id="vol" type="range" min="0" max="1" step="0.01" aria-label="Volumen">
+      </div>
+    </div>
+    <div class="prog"><span class="live" id="live">En directo</span><span id="cur" class="hidden">0:00</span><input id="seek" class="hidden" type="range" min="0" max="100" step="0.1" value="0" aria-label="Posición"><span id="dur" class="hidden">0:00</span></div>
+  </div>
+</div>
+
+<div id="lock" class="hidden">
+  <div id="lClock">--:--</div>
+  <div id="lDate"></div>
+  <div class="lk">AHORA SUENA</div>
+  <div id="lTitle"></div>
+  <div id="lSub"></div>
+  <div><span id="lAmb"></span></div>
+  <div id="lNext"></div>
+  <div id="lMsg" class="hidden"></div>
+  <button id="lUnlock">Desbloquear</button>
+</div>
+
+<div id="jbv" class="hidden">
+  <div class="jvside">
+    <div class="jvtitle">Pide tu canción</div>
+    <div class="lk">AHORA SUENA</div>
+    <div id="jvCover">♪</div>
+    <div id="jvNow"></div>
+    <div id="jvNowA"></div>
+    <div class="lk" style="margin-top:28px">LO SIGUIENTE</div>
+    <ol id="jvQueue"></ol>
+    <button id="jvExit">Salir</button>
+  </div>
+  <div class="jvmain">
+    <input id="jvQ" type="search" placeholder="Busca por canción o artista…" autocomplete="off">
+    <div id="jvList"></div>
+  </div>
+  <div id="jbToast"></div>
+</div>
+<div id="kv" class="hidden">
+  <div class="ktop"><div><div class="lk">AHORA CANTA</div><div id="kSinger">Karaoke</div></div><div id="kSongT"></div></div>
+  <div class="kstage">
+    <div id="kYtBox" class="hidden"><div id="kYt"></div></div>
+    <canvas id="kCanvas" width="288" height="192" class="hidden"></canvas>
+    <div id="kLyrics"><div id="kDots"></div><div id="kPrev"></div><div id="kNow">Apúntate en la barra</div><div id="kNext"></div><div id="kNext2"></div></div>
+    <div id="kCount" class="hidden"></div>
+  </div>
+  <div id="kPick" class="hidden">
+    <div class="kph"><b>Elige tu canción</b><button id="kpClose">Cerrar</button></div>
+    <div class="addrow"><input id="kpName" placeholder="Tu nombre" autocomplete="off"><input id="kpQ" type="search" placeholder="¿Qué quieres cantar?" autocomplete="off"></div>
+    <div id="kpGrid" class="ytgrid"></div>
+  </div>
+  <div class="kbot">
+    <div id="kUpNext"></div>
+    <div class="kbtns"><button id="kPickBtn" class="big">Apuntarme</button><span class="koff" id="kOffBox"><button id="kLate" title="La letra va adelantada">Letra −</button><span id="kOffV">0,0 s</span><button id="kEarly" title="La letra va retrasada">Letra +</button></span><button id="kPause">Pausa</button><button id="kClap">Aplausos</button><button id="kEnd">Terminar</button><button id="kGo" class="big">Empezar siguiente</button><button id="kExit">Salir</button></div>
+  </div>
+</div>
+<div id="ks" class="hidden">
+  <div class="lk">SINCRONIZAR LETRA · <span id="ksCount"></span></div>
+  <div id="ksPrev"></div>
+  <div id="ksNow"></div>
+  <div id="ksNext"></div>
+  <button id="ksMark">MARCAR</button>
+  <div class="kbtns"><button id="ksUndo">Deshacer la última</button><button id="ksSave">Guardar hasta aquí</button><button id="ksCancel">Cancelar</button></div>
+</div>
+<div id="shDlg" class="hidden">
+  <div class="shc">
+    <div class="lk">CANCIÓN COMPARTIDA DESDE YOUTUBE</div>
+    <img id="shImg" alt="">
+    <b id="shTitle"></b>
+    <input id="shName" placeholder="¿Quién canta?" autocomplete="off">
+    <div class="row2"><button id="shOk" class="big">Apuntar al karaoke</button><button id="shNo" class="ghost">Cancelar</button></div>
+  </div>
+</div>
+<div id="pad" class="hidden">
+    <div id="pinDots">○○○○</div>
+    <div class="keys">
+      <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+      <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+      <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+      <button data-k="x" style="font-size:16px">Cancelar</button><button data-k="0">0</button><button data-k="b" style="font-size:22px">⌫</button>
+    </div>
+  </div>
+
+<button id="gate" class="hidden">Toca la pantalla para activar el sonido</button>
+<div id="toast"></div>
+
+<audio id="auR" preload="none"></audio>
+<audio id="uA" preload="auto"></audio>
+<audio id="uB" preload="auto"></audio>
+
+<script>
+window.onerror = function(msg, src, line){
+  var m = document.getElementById('status');
+  if (m) m.textContent = 'Error en la app: ' + msg + ' (línea ' + line + ')';
+};
+</script>
+<script>
+{
+  let applyVol2 = function() {
+    const b = muted ? 0 : cfg.vol * F.duck * F.close;
+    const c = (v) => Math.max(0, Math.min(1, v));
+    auR.volume = c(b * F.r);
+    U[0].volume = c(b * F.u0);
+    U[1].volume = c(b * F.u1);
+  }, anim2 = function(key, to, ms) {
+    return new Promise((res) => {
+      clearInterval(anims[key]);
+      const from = F[key], t0 = Date.now();
+      if (ms <= 0 || from === to) {
+        F[key] = to;
+        applyVol2();
+        return res();
+      }
+      anims[key] = setInterval(() => {
+        const k = Math.min(1, (Date.now() - t0) / ms);
+        F[key] = from + (to - from) * k;
+        applyVol2();
+        if (k >= 1) {
+          clearInterval(anims[key]);
+          res();
+        }
+      }, 50);
+    });
+  }, initCtx2 = function(force) {
+    if (ctx || !(cfg.level || force)) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try {
+      ctx = new AC();
+      comp = ctx.createDynamicsCompressor();
+      makeup = ctx.createGain();
+      comp.connect(makeup);
+      makeup.connect(ctx.destination);
+      U.forEach((el, i) => {
+        const src = ctx.createMediaElementSource(el);
+        const ng = ctx.createGain();
+        src.connect(ng);
+        ng.connect(comp);
+        const sp = ctx.createChannelSplitter(2), inv = ctx.createGain(), side = ctx.createGain(), mid = ctx.createGain();
+        inv.gain.value = -1;
+        mid.gain.value = 0.5;
+        src.connect(sp);
+        sp.connect(side, 0);
+        sp.connect(inv, 1);
+        inv.connect(side);
+        sp.connect(mid, 0);
+        sp.connect(mid, 1);
+        const hp = ctx.createBiquadFilter();
+        hp.type = "highpass";
+        hp.frequency.value = 150;
+        side.connect(hp);
+        const lp = ctx.createBiquadFilter();
+        lp.type = "lowpass";
+        lp.frequency.value = 150;
+        mid.connect(lp);
+        const sum = ctx.createGain();
+        hp.connect(sum);
+        lp.connect(sum);
+        const mg = ctx.createChannelMerger(2);
+        sum.connect(mg, 0, 0);
+        sum.connect(mg, 0, 1);
+        const kg = ctx.createGain();
+        kg.gain.value = 0;
+        mg.connect(kg);
+        kg.connect(comp);
+        nGains[i] = ng;
+        kGains[i] = kg;
+      });
+      setLevel2();
+      setVoice2();
+    } catch (e) {
+      ctx = null;
+    }
+  }, setVoice2 = function() {
+    const off = kActive && kVoiceOff;
+    nGains.forEach((g) => {
+      g.gain.value = off ? 0 : 1;
+    });
+    kGains.forEach((g) => {
+      g.gain.value = off ? 1.4 : 0;
+    });
+  }, setLevel2 = function() {
+    if (!comp) return;
+    const on = cfg.level;
+    comp.threshold.value = on ? -26 : 0;
+    comp.ratio.value = on ? 5 : 1;
+    comp.knee.value = on ? 18 : 0;
+    comp.attack.value = 0.01;
+    comp.release.value = 0.35;
+    makeup.gain.value = on ? 1.6 : 1;
+  }, go2 = function(el) {
+    const p = el.play();
+    if (p && p.catch) p.catch((err) => {
+      if (err.name === "NotAllowedError") {
+        pending = () => go2(el);
+        $("gate").classList.remove("hidden");
+      } else if (err.name !== "AbortError") status2("No se puede reproducir: " + err.message);
+    });
+  }, bump2 = function(t, k) {
+    const s = stats[t.id] || (stats[t.id] = { n: 0, r: 0 });
+    s[k]++;
+    s.name = t.name;
+    LS.set("stats", stats);
+    renderStats2();
+  }, renderStats2 = function() {
+    const top = (k) => Object.keys(stats).map((id) => Object.assign({ id }, stats[id])).filter((x) => x[k] > 0).sort((a, b) => b[k] - a[k]).slice(0, 10);
+    const row = (x, k, max) => `<li><span class="nm">${esc(x.name)}</span><span class="bar"><i style="width:${Math.round(x[k] / max * 100)}%"></i></span><b>${x[k]}</b></li>`;
+    const r = top("r"), n = top("n");
+    $("stReq").innerHTML = r.length ? r.map((x) => row(x, "r", r[0].r)).join("") : '<li class="none">Todav\xEDa no hay peticiones.</li>';
+    $("stPlay").innerHTML = n.length ? n.map((x) => row(x, "n", n[0].n)).join("") : '<li class="none">Todav\xEDa no ha sonado nada.</li>';
+  }, stopAll2 = function() {
+    radioWant = false;
+    auR.pause();
+    U.forEach((e) => e.pause());
+    setIcon2();
+  }, status2 = function(t) {
+    $("status").textContent = t || "";
+  }, toast2 = function(t) {
+    const el = $("toast");
+    el.textContent = t;
+    el.classList.add("on");
+    clearTimeout(toast2.t);
+    toast2.t = setTimeout(() => el.classList.remove("on"), 4500);
+  }, tab2 = function(w) {
+    if (TABS.indexOf(w) < 0) w = "radio";
+    document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === w));
+    TABS.forEach((t) => $("v-" + t).classList.toggle("hidden", t !== w));
+    LS.set("tab", w);
+  }, renderChips2 = function() {
+    $("chips").innerHTML = CHIPS.map(([k, l]) => `<button data-k="${k}" class="${k === chip ? "on" : ""}">${l}</button>`).join("");
+  }, render2 = function() {
+    $("rMsg").classList.add("hidden");
+    renderChips2();
+    renderGrid2();
+    renderAmbs2();
+    renderSet2();
+  }, renderGrid2 = function() {
+    const q = $("q").value.trim().toLowerCase();
+    let list = chip === "favs" ? stations.filter((s) => favs[s.id]).concat(Object.values(favs).filter((f) => !stations.some((s) => s.id === f.id))) : chip === "todas" ? stations : stations.filter((s) => hasTag(s, chip));
+    if (q) list = list.filter((s) => (s.name + " " + s.tags + " " + s.city).toLowerCase().indexOf(q) >= 0);
+    filtered = list;
+    if (!list.length) {
+      $("grid").innerHTML = `<div class="msg">${chip === "favs" && !q ? "A\xFAn no tienes favoritas. Pulsa la \u2605 de una emisora para guardarla." : stations.length ? "No hay emisoras con ese filtro." : ""}</div>`;
+      return;
+    }
+    $("grid").innerHTML = list.slice(0, 300).map((s) => `
+    <div class="st ${current && mode === "radio" && current.id === s.id ? "on" : ""}" data-id="${esc(s.id)}" role="button" tabindex="0">
+      ${logoHtml2(s)}
+      <div class="t"><b>${esc(s.name)}</b><small>${esc([s.city, s.tags.split(",").slice(0, 3).join(", ")].filter(Boolean).join(" \xB7 ") || "Radio")}</small></div>
+      <button class="fav ${favs[s.id] ? "on" : ""}" data-fav="${esc(s.id)}" aria-label="Favorita">\u2605</button>
+    </div>`).join("");
+  }, logoHtml2 = function(s) {
+    const ini = esc(String(s.name || "?").replace(/[^A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ]/g, "").slice(0, 2).toUpperCase() || "\u266A");
+    return s.logo && /^https?:/.test(s.logo) ? `<div class="logo"><img src="${esc(s.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.textContent='${ini}'"></div>` : `<div class="logo">${ini}</div>`;
+  }, stepStation2 = function(d) {
+    const list = filtered.length ? filtered : stations;
+    if (!list.length) return;
+    let i = current ? list.findIndex((s) => s.id === current.id) : -1;
+    i = (i + d + list.length) % list.length;
+    activeAmb = null;
+    playStation(list[i]);
+  }, pickBackup2 = function() {
+    const ids = [cfg.backup && cfg.backup.id].concat(Object.keys(favs)).filter(Boolean);
+    for (const id of ids) {
+      if (current && id === current.id) continue;
+      const s = stations.find((x) => x.id === id) || favs[id] || (cfg.backup && cfg.backup.id === id ? cfg.backup : null);
+      if (s) return s;
+    }
+    return stations.find((s) => !current || s.id !== current.id);
+  }, reconnect2 = function() {
+    if (!radioWant || mode !== "radio" || !current) return;
+    clearTimeout(rcT);
+    tries++;
+    if (tries === 1 && auR.dataset.alt) {
+      const a = auR.dataset.alt;
+      auR.dataset.alt = "";
+      auR.src = a;
+      go2(auR);
+      return;
+    }
+    if (tries <= 3) {
+      status2("La emisora se ha cortado. Reconectando (" + tries + "/3)\u2026");
+      rcT = setTimeout(() => {
+        if (radioWant && mode === "radio") {
+          auR.src = current.url;
+          go2(auR);
+        }
+      }, 2500 * tries);
+      return;
+    }
+    const b = pickBackup2();
+    tries = 0;
+    if (b) {
+      status2("No responde. Cambiando a " + b.name);
+      playStation(b);
+    }
+  }, listIdx2 = function() {
+    const l = curList && cfg.lists.find((x) => x.id === curList);
+    if (!l) return tracks.map((_, i) => i);
+    const out = [];
+    tracks.forEach((t, i) => {
+      if (l.ids.indexOf(t.id) >= 0) out.push(i);
+    });
+    return out;
+  }, makeOrder2 = function() {
+    const playing = mode === "usb" && ti >= 0 ? trackAt(ti) : null;
+    order = listIdx2();
+    if (shuffle) {
+      for (let i = order.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const t = order[i];
+        order[i] = order[j];
+        order[j] = t;
+      }
+    }
+    const pi = playing ? tracks.indexOf(playing) : -1;
+    if (pi >= 0 && order.indexOf(pi) < 0) order.unshift(pi);
+    else if (pi >= 0 && shuffle) {
+      order.splice(order.indexOf(pi), 1);
+      order.unshift(pi);
+    }
+    ti = pi >= 0 ? order.indexOf(pi) : -1;
+  }, renderTracks2 = function() {
+    const has = tracks.length > 0;
+    $("uEmpty").classList.toggle("hidden", has);
+    $("tracks").classList.toggle("hidden", !has);
+    $("listBar").classList.toggle("hidden", !has);
+    const l = curList && cfg.lists.find((x) => x.id === curList);
+    $("listSel").innerHTML = '<option value="">Todas las canciones (' + tracks.length + ")</option>" + cfg.lists.map((x) => `<option value="${x.id}" ${x.id === curList ? "selected" : ""}>${esc(x.name)} (${x.ids.length})</option>`).join("");
+    $("listEdit").classList.toggle("hidden", !l);
+    $("listDel").classList.toggle("hidden", !l);
+    $("listEdit").textContent = editing ? "Terminar" : "Elegir canciones";
+    $("listEdit").classList.toggle("on", editing);
+    const ct = mode === "usb" && ti >= 0 ? trackAt(ti) : null;
+    const idx = editing ? tracks.map((_, i) => i) : listIdx2();
+    $("uCount").textContent = has ? editing ? 'Marca las canciones de "' + l.name + '"' : idx.length + " canciones" : "";
+    $("tracks").innerHTML = idx.length ? idx.map((i, n) => {
+      const t = tracks[i];
+      if (editing) return `<li><label class="pickrow"><input type="checkbox" data-inl="${t.id}" ${l.ids.indexOf(t.id) >= 0 ? "checked" : ""}>${coverHtml(t, "cv")}<span class="nm">${esc(t.name)}</span></label></li>`;
+      return `<li class="${t === ct ? "on" : ""}"><button data-i="${i}"><span class="n">${t === ct ? "\u25B6" : n + 1}</span>${coverHtml(t, "cv")}<span class="nm">${esc(t.name)}${t.album ? `<small>${esc(t.album)}</small>` : ""}</span></button></li>`;
+    }).join("") : '<li class="none">Esta lista est\xE1 vac\xEDa. Pulsa "Elegir canciones".</li>';
+  }, setList2 = function(id) {
+    curList = id;
+    LS.set("list", id);
+    editing = false;
+    makeOrder2();
+    renderTracks2();
+  }, stepTrack2 = function(d, xf) {
+    if (!tracks.length) return;
+    if (d > 0 && queue.length) {
+      const id = queue.shift();
+      saveQ();
+      const ix = tracks.findIndex((t) => t.id === id);
+      if (ix >= 0) {
+        curIsReq = true;
+        const p0 = order.indexOf(ix);
+        if (p0 >= 0) {
+          order.splice(p0, 1);
+          if (p0 < ti) ti--;
+        }
+        order.splice(ti + 1, 0, ix);
+        playTrack(ti + 1, xf);
+        renderJb2();
+        return;
+      }
+    }
+    if (d > 0 && curIsReq && resumeAfter) {
+      const r = resumeAfter;
+      resumeAfter = null;
+      curIsReq = false;
+      if (r.type === "radio" && r.station) {
+        playStation(r.station);
+        renderJb2();
+        return;
+      }
+    }
+    curIsReq = false;
+    let p = ti + d;
+    if (p >= order.length) {
+      if (!repeat) {
+        stopAll2();
+        return;
+      }
+      if (shuffle) makeOrder2();
+      p = 0;
+    }
+    if (p < 0) p = order.length - 1;
+    playTrack(p, xf);
+  }, setIcon2 = function() {
+    const p = isPlaying();
+    $("ppIcon").setAttribute("d", p ? PAUSE : PLAY);
+    $("pp").setAttribute("aria-label", p ? "Pausa" : "Reproducir");
+    if ("mediaSession" in navigator) navigator.mediaSession.playbackState = p ? "playing" : "paused";
+  }, setNow2 = function(title, sub, logo) {
+    $("nTitle").textContent = title;
+    $("nSub").textContent = sub;
+    $("nLogo").outerHTML = (logo.charAt(0) === "<" ? logo : `<div class="logo">${esc(logo)}</div>`).replace('class="logo"', 'class="logo" id="nLogo"');
+    document.title = title + " \xB7 M\xFAsica";
+    if ("mediaSession" in navigator && typeof MediaMetadata !== "undefined") {
+      const art = current && current.logo && /^https:/.test(current.logo) ? [{ src: current.logo, sizes: "256x256" }] : [];
+      navigator.mediaSession.metadata = new MediaMetadata({ title, artist: sub, album: mode === "radio" ? "Radio" : "USB", artwork: art });
+    }
+    renderLock2();
+    if (typeof renderJb2 === "function") renderJb2();
+  }, showLive2 = function(on) {
+    $("live").classList.toggle("hidden", !on);
+    ["cur", "seek", "dur"].forEach((id) => $(id).classList.toggle("hidden", on));
+  }, setMute2 = function(m) {
+    muted = m;
+    applyVol2();
+    $("mute").classList.toggle("on", muted);
+    $("mute").textContent = muted ? "Quitar silencio" : "Silenciar";
+  }, request2 = function(id) {
+    const wait = Math.ceil((jbNext - Date.now()) / 1e3);
+    if (wait > 0) return jbToast2("Espera " + wait + " segundos para pedir otra canci\xF3n.");
+    if (queue.length >= cfg.jbMax) return jbToast2("La lista de peticiones est\xE1 llena. Prueba dentro de un rato.");
+    const playingNow = mode === "usb" && ti >= 0 && trackAt(ti) && trackAt(ti).id === id && isPlaying();
+    if (queue.indexOf(id) >= 0 || playingNow) return jbToast2("Esa canci\xF3n ya est\xE1 en la lista.");
+    queue.push(id);
+    saveQ();
+    jbNext = Date.now() + cfg.jbWait * 1e3;
+    const rt = tracks.find((t) => t.id === id);
+    if (rt) bump2(rt, "r");
+    const pos = queue.length;
+    if (!isPlaying() || mode === "radio" && cfg.jbRadio) {
+      if (mode === "radio" && current) resumeAfter = { type: "radio", station: current };
+      stepTrack2(1);
+      jbToast2("\xA1Pedida! Empieza ahora.");
+    } else if (mode === "radio") jbToast2("\xA1Pedida! Sonar\xE1 cuando se pongan tus canciones.");
+    else jbToast2(pos === 1 ? "\xA1Pedida! Suena justo despu\xE9s de esta." : "\xA1Pedida! Hay " + (pos - 1) + " delante.");
+    renderJb2();
+  }, jbToast2 = function(t) {
+    const el = $("jbToast");
+    el.textContent = t;
+    el.classList.add("on");
+    clearTimeout(jbToast2.t);
+    jbToast2.t = setTimeout(() => el.classList.remove("on"), 4e3);
+    toast2(t);
+  }, renderJb2 = function() {
+    const byId = (id) => tracks.find((t) => t.id === id);
+    const q = queue.map(byId).filter(Boolean);
+    $("jbQueue").innerHTML = q.length ? q.map((t, i) => `<li><span class="n">${i + 1}</span><span class="nm">${esc(t.name)}</span><button class="ghost sm" data-qdel="${t.id}">Quitar</button></li>`).join("") : '<li class="none">No hay peticiones.</li>';
+    $("jbWait").value = cfg.jbWait;
+    $("jbMaxI").value = cfg.jbMax;
+    $("jbRadio").checked = cfg.jbRadio;
+    $("jbList").innerHTML = tracks.length ? tracks.map((t) => `<label class="sw"><input type="checkbox" data-jbvis="${t.id}" ${cfg.jbHide.indexOf(t.id) < 0 ? "checked" : ""}> ${esc(t.name)}</label>`).join("") : '<p class="hint">Primero a\xF1ade canciones en la pesta\xF1a USB.</p>';
+    $("jbCount").textContent = visible().length + " de " + tracks.length + " canciones visibles para los invitados";
+    if (!jbOpen) return;
+    const ct = mode === "usb" && ti >= 0 ? trackAt(ti) : null;
+    const n = ct ? split(ct.name) : null;
+    $("jvCover").innerHTML = ct && ct.cover ? `<img src="${ct.cover}" alt="">` : "\u266A";
+    $("jvNow").textContent = ct ? n.t : mode === "radio" && current ? current.name : "Nada sonando";
+    $("jvNowA").textContent = ct ? n.a : mode === "radio" ? "Radio" : "";
+    $("jvQueue").innerHTML = q.length ? q.slice(0, 6).map((t, i) => `<li><span>${i + 1}</span>${esc(split(t.name).t)}${split(t.name).a ? ` <small>${esc(split(t.name).a)}</small>` : ""}</li>`).join("") + (q.length > 6 ? `<li class="more">y ${q.length - 6} m\xE1s</li>` : "") : '<li class="more">Nadie ha pedido nada todav\xEDa. \xA1S\xE9 el primero!</li>';
+    const f = $("jvQ").value.trim().toLowerCase();
+    const list = visible().filter((t) => !f || t.name.toLowerCase().indexOf(f) >= 0);
+    $("jvList").innerHTML = list.length ? list.slice(0, 400).map((t) => {
+      const s = split(t.name), inQ = queue.indexOf(t.id) >= 0;
+      return `<button class="jt ${inQ ? "inq" : ""}" data-req="${t.id}">${coverHtml(t, "cv")}<span><b>${esc(s.t)}</b>${s.a ? `<small>${esc(s.a)}</small>` : ""}</span><em>${inQ ? "En la lista" : "Pedir"}</em></button>`;
+    }).join("") : '<p class="none">No hay canciones con ese nombre.</p>';
+  }, openJb2 = function() {
+    if (!tracks.length) {
+      toast2("Primero a\xF1ade canciones en la pesta\xF1a USB.");
+      return;
+    }
+    jbOpen = true;
+    LS.set("jb", true);
+    $("jbv").classList.remove("hidden");
+    $("jvQ").value = "";
+    if (document.documentElement.requestFullscreen) {
+      const p = document.documentElement.requestFullscreen();
+      if (p && p.catch) p.catch(() => {
+      });
+    }
+    renderJb2();
+  }, closeJb2 = function() {
+    jbOpen = false;
+    LS.set("jb", false);
+    $("jbv").classList.add("hidden");
+    if (document.fullscreenElement && document.exitFullscreen) {
+      const p = document.exitFullscreen();
+      if (p && p.catch) p.catch(() => {
+      });
+    }
+  }, parseLrc2 = function(txt) {
+    let off = 0;
+    const lines = [], meta = {};
+    String(txt).split(/\r?\n/).forEach((l) => {
+      const m = l.match(/^\s*\[(ar|ti|offset):(.*)\]\s*$/i);
+      if (m) {
+        const k = m[1].toLowerCase();
+        if (k === "offset") off = (+m[2] || 0) / 1e3;
+        else meta[k] = m[2].trim();
+        return;
+      }
+      const ts = [];
+      let rest = l.replace(/\[(\d{1,2}):(\d{1,2}(?:[.:]\d{1,3})?)\]/g, (_, mm, ss) => {
+        ts.push(+mm * 60 + parseFloat(ss.replace(":", ".")));
+        return "";
+      });
+      let words = null;
+      if (/<\d{1,2}:\d{1,2}/.test(rest)) {
+        words = [];
+        let x = "";
+        rest.replace(/<(\d{1,2}):(\d{1,2}(?:[.:]\d{1,3})?)>([^<]*)/g, (_, mm, ss, w) => {
+          words.push({ t: Math.max(0, +mm * 60 + parseFloat(ss.replace(":", ".")) - off), c: x.length, w });
+          x += w;
+          return "";
+        });
+        rest = rest.replace(/<\d{1,2}:\d{1,2}(?:[.:]\d{1,3})?>/g, "");
+      }
+      rest = rest.trim();
+      ts.forEach((t) => lines.push({ t: Math.max(0, t - off), x: rest, w: words }));
+    });
+    lines.sort((a, b) => a.t - b.t);
+    return { lines, meta };
+  }, findTrackFor2 = function(base, meta) {
+    const b = norm(base);
+    let t = tracks.find((x) => norm(x.fname) === b) || tracks.find((x) => norm(x.name) === b);
+    if (!t && meta && meta.ti) {
+      const ti2 = norm(meta.ti), ar = norm(meta.ar);
+      t = tracks.find((x) => {
+        const s = split(x.name);
+        return norm(s.t) === ti2 && (!ar || norm(s.a) === ar);
+      });
+    }
+    if (!t) t = tracks.find((x) => b.length > 5 && (norm(x.fname).indexOf(b) >= 0 || b.indexOf(norm(x.fname)) >= 0) && norm(x.fname).length > 5);
+    return t;
+  }, renderK2 = function() {
+    const f = $("kSearch").value.trim().toLowerCase();
+    const list = tracks.filter((t) => !f || t.name.toLowerCase().indexOf(f) >= 0).slice().sort((a, b) => (b.cdgBlob || b.lrc ? 1 : 0) - (a.cdgBlob || a.lrc ? 1 : 0) || a.name.localeCompare(b.name, "es"));
+    const prev = $("kSong").value;
+    $("kSong").innerHTML = list.length ? list.slice(0, 500).map((t) => `<option value="${t.id}" ${t.id === prev ? "selected" : ""}>${esc(t.name)}${t.cdgBlob ? " \xB7 karaoke" : t.lrc ? " \xB7 con letra" : ""}</option>`).join("") : '<option value="">No hay canciones</option>';
+    const nl = tracks.filter((t) => t.lrc).length, nc = tracks.filter((t) => t.cdgBlob).length;
+    renderLSong2();
+    if (!$("kLQ").value) fillQuery2();
+    $("kInfo").textContent = tracks.length ? nl + " canciones con letra .lrc y " + nc + " pistas de karaoke .cdg." : "Primero a\xF1ade canciones en la pesta\xF1a USB.";
+    const byId = (id) => tracks.find((t) => t.id === id);
+    $("kQueue").innerHTML = kq.length ? kq.map((k, i) => {
+      const t = byId(k.trackId);
+      return `<li><span class="n">${i + 1}</span><span class="nm"><b>${esc(k.singer)}</b> \xB7 ${k.yt ? '<span class="ytb">YouTube</span> ' + esc(k.yt.title) : esc(t ? t.name : "canci\xF3n borrada")}${k.noVoice && !k.yt ? " <small>(sin voz)</small>" : ""}</span>${i ? `<button class="ghost sm" data-kup="${k.id}">Subir</button>` : ""}<button class="ghost sm" data-kdel="${k.id}">Quitar</button></li>`;
+    }).join("") : '<li class="none">Nadie apuntado todav\xEDa.</li>';
+    renderKv2();
+  }, syncNoVoice2 = function() {
+    const t = tracks.find((x) => x.id === $("kSong").value);
+    $("kNoVoice").checked = !(t && t.cdgBlob);
+  }, renderKv2 = function() {
+    if (!kvOpen) return;
+    const next = kq[0], nt = next && tracks.find((t) => t.id === next.trackId);
+    $("kUpNext").innerHTML = next ? "Siguiente: <b>" + esc(next.singer) + "</b> \xB7 " + esc(next.yt ? next.yt.title : nt ? split(nt.name).t : "") : "No hay nadie m\xE1s apuntado";
+    $("kOffBox").classList.toggle("hidden", kIsYt || !kActive);
+    $("kGo").classList.toggle("hidden", !next || kActive);
+    $("kPause").classList.toggle("hidden", !kActive);
+    $("kEnd").classList.toggle("hidden", !kActive);
+    $("kPause").textContent = kPaused ? "Seguir" : "Pausa";
+    if (!kActive) {
+      $("kSinger").textContent = kCur ? "\xA1Un aplauso para " + kCur.singer + "!" : "Karaoke";
+      $("kSongT").textContent = "";
+      $("kCanvas").classList.add("hidden");
+      $("kLyrics").classList.remove("hidden");
+      $("kPrev").textContent = "";
+      $("kNext").textContent = "";
+      $("kNext2").textContent = "";
+      $("kNow").textContent = next ? "Prep\xE1rate, " + next.singer : "Ap\xFAntate en la barra";
+      $("kNow").style.setProperty("--p", "0%");
+    }
+  }, openKv2 = function() {
+    kvOpen = true;
+    $("kv").classList.remove("hidden");
+    if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+      const p = document.documentElement.requestFullscreen();
+      if (p && p.catch) p.catch(() => {
+      });
+    }
+    renderKv2();
+    requestAnimationFrame(kFrame2);
+  }, closeKv2 = function() {
+    if (kIsYt) {
+      kIsYt = false;
+      try {
+        if (ytP) ytP.stopVideo();
+      } catch (e) {
+      }
+      $("kYtBox").classList.add("hidden");
+      $("kLyrics").classList.remove("hidden");
+      anim2("duck", 1, 800);
+    }
+    if (kActive) {
+      kActive = false;
+      setVoice2();
+    }
+    kvOpen = false;
+    $("kv").classList.add("hidden");
+    if (document.fullscreenElement && document.exitFullscreen && !jbOpen && !locked) {
+      const p = document.exitFullscreen();
+      if (p && p.catch) p.catch(() => {
+      });
+    }
+  }, countdown2 = function(n) {
+    return new Promise((res) => {
+      const el = $("kCount");
+      el.classList.remove("hidden");
+      const step = () => {
+        if (n <= 0) {
+          el.classList.add("hidden");
+          return res();
+        }
+        el.textContent = n;
+        n--;
+        setTimeout(step, 1e3);
+      };
+      step();
+    });
+  }, kEnded2 = function() {
+    const wasYt = kIsYt;
+    kActive = false;
+    setVoice2();
+    kPaused = false;
+    if (wasYt) {
+      kIsYt = false;
+      try {
+        if (ytP) ytP.stopVideo();
+      } catch (e) {
+      }
+      $("kYtBox").classList.add("hidden");
+      $("kLyrics").classList.remove("hidden");
+    }
+    applause2();
+    renderKv2();
+    renderK2();
+    setTimeout(() => {
+      if (kActive) return;
+      anim2("duck", 1, 1500);
+      if (mode === "usb" && !isPlaying()) stepTrack2(1);
+      else if (mode === "radio" && current && auR.paused) {
+        radioWant = true;
+        auR.src = current.url;
+        go2(auR);
+      }
+    }, 6e3);
+  }, loadYT2 = function() {
+    if (ytReady) return ytReady;
+    ytReady = new Promise((res, rej) => {
+      if (window.YT && window.YT.Player) return res();
+      window.onYouTubeIframeAPIReady = () => res();
+      const sc = document.createElement("script");
+      sc.src = "https://www.youtube.com/iframe_api";
+      sc.onerror = () => {
+        ytReady = null;
+        rej(new Error("No se ha podido cargar YouTube. Revisa internet."));
+      };
+      document.head.appendChild(sc);
+      setTimeout(() => {
+        if (!(window.YT && window.YT.Player)) {
+          ytReady = null;
+          rej(new Error("YouTube no responde."));
+        }
+      }, 15e3);
+    });
+    return ytReady;
+  }, ytAdd2 = function(v) {
+    const n = $("kName").value.trim();
+    if (!n) {
+      toast2("Escribe arriba el nombre de quien canta.");
+      $("kName").focus();
+      return false;
+    }
+    kq.push({ id: uid(), singer: n, yt: v });
+    saveKq();
+    $("kName").value = "";
+    renderK2();
+    toast2(n + ' apuntado con "' + v.title + '". Turno ' + kq.length + ".");
+    return true;
+  }, ytCardsHtml2 = function(list, attr) {
+    if (!list.length) return '<p class="hint">No he encontrado nada. Prueba con otras palabras.</p>';
+    return list.map((v, i) => {
+      const inQ = kq.some((k) => k.yt && k.yt.id === v.id);
+      return `<div class="ytc ${inQ ? "inq" : ""}"><img src="${esc(v.thumb)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><div><b>${esc(cleanT(v.title))}</b><small>${esc([v.ch, v.dur].filter(Boolean).join(" \xB7 "))}${inQ ? " \xB7 ya en la cola" : ""}</small></div><button class="big" ${attr}="${i}">Apuntar</button></div>`;
+    }).join("");
+  }, ytFailHtml2 = function(q, e) {
+    return `<p class="hint">Ahora mismo no consigo buscar (${esc(e && e.message || "error")}). Prueba otra vez en un momento, o b\xFAscalo en YouTube y comp\xE1rtelo con la app: <a href="https://www.youtube.com/results?search_query=${encodeURIComponent(q + " karaoke")}" target="_blank" rel="noopener">abrir YouTube</a>.</p>`;
+  }, catCards2 = function(q) {
+    const items = cfg.ytCat && cfg.ytCat.items || [];
+    const f = norm(q);
+    const list = items.filter((x) => !f || norm(x.title).indexOf(f) >= 0);
+    if (!items.length) return '<p class="hint">A\xFAn no hay cat\xE1logo.</p>';
+    if (!list.length) return '<p class="hint">No hay ninguna canci\xF3n con ese nombre.</p>';
+    return list.map((x) => {
+      const inQ = kq.some((k) => k.yt && k.yt.id === x.id);
+      return `<div class="ytc ${inQ ? "inq" : ""}"><img src="${esc(x.thumb)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><div><b>${esc(cleanT(x.title))}</b>${inQ ? "<small>Ya est\xE1 en la cola</small>" : ""}</div><button class="big" data-cat="${esc(x.id)}">Apuntar</button></div>`;
+    }).join("");
+  }, renderCat2 = function() {
+    const has = cfg.ytCat && cfg.ytCat.items && cfg.ytCat.items.length;
+    if (has && !$("catUrl").value) $("catUrl").value = "https://www.youtube.com/playlist?list=" + cfg.ytCat.list;
+    $("catGrid").innerHTML = has ? catCards2($("catQ").value) : "";
+    $("catQ").classList.toggle("hidden", !has);
+    if (!$("kPick").classList.contains("hidden")) $("kpGrid").innerHTML = catCards2($("kpQ").value);
+  }, catAdd2 = function(id, nameEl) {
+    const it = cfg.ytCat.items.find((x) => x.id === id);
+    if (!it) return false;
+    const n = nameEl.value.trim();
+    if (!n) {
+      toast2("Escribe primero el nombre de quien canta.");
+      nameEl.focus();
+      return false;
+    }
+    kq.push({ id: uid(), singer: n, yt: { id: it.id, title: cleanT(it.title), thumb: it.thumb } });
+    saveKq();
+    nameEl.value = "";
+    renderK2();
+    renderCat2();
+    toast2("\xA1" + n + " apuntado! Turno " + kq.length + ".");
+    return true;
+  }, latency2 = function() {
+    let l = (cfg.kLat || 0) / 1e3;
+    if (ctx) {
+      l += (ctx.outputLatency || 0) + (ctx.baseLatency || 0);
+    }
+    return l;
+  }, lyrTime2 = function() {
+    return (U[cur].currentTime || 0) - latency2() + (kTrack && kTrack.lrcOff || 0);
+  }, showOff2 = function() {
+    const o = kTrack && kTrack.lrcOff || 0;
+    $("kOffV").textContent = (o > 0 ? "+" : "") + o.toFixed(1).replace(".", ",") + " s";
+  }, nudge2 = function(d) {
+    if (!kTrack) return;
+    kTrack.lrcOff = Math.round(((kTrack.lrcOff || 0) + d) * 10) / 10;
+    if (cfg.saveUsb) DB.put([rec(kTrack)]).catch(() => {
+    });
+    kLast = -2;
+    showOff2();
+  }, kFrame2 = function() {
+    if (!kvOpen) return;
+    requestAnimationFrame(kFrame2);
+    if (!kActive || kIsYt) return;
+    if (CDG.data) {
+      CDG.to(Math.max(0, (U[cur].currentTime || 0) - latency2()));
+      CDG.draw($("kCanvas"));
+      return;
+    }
+    if (!kLrc || !kLrc.length) return;
+    const t = lyrTime2();
+    let i = -1;
+    for (let j = 0; j < kLrc.length; j++) {
+      if (kLrc[j].t <= t) i = j;
+      else break;
+    }
+    const nx = kLrc[i + 1];
+    const gapStart = i < 0 ? 0 : kLrc[i].t, inGap = nx && nx.t - gapStart >= 5 && (i < 0 || !kLrc[i].x || t - gapStart > Math.max(3, kLrc[i].x.length * 0.11 + 1.5));
+    const left = nx ? nx.t - t : 99;
+    if (inGap) {
+      $("kDots").textContent = left <= 3 ? "\u25CF".repeat(Math.ceil(left)) : "";
+      if (kLast !== "g" + i) {
+        kLast = "g" + i;
+        $("kPrev").textContent = i >= 0 ? kLrc[i].x : "";
+        $("kNow").textContent = "\u266A \u266A \u266A";
+        $("kNow").style.setProperty("--p", "0%");
+        $("kNext").textContent = nx.x;
+        $("kNext2").textContent = kLrc[i + 2] && kLrc[i + 2].x || "";
+      }
+      return;
+    }
+    $("kDots").textContent = "";
+    if (kLast !== i) {
+      kLast = i;
+      const L = (j) => kLrc[j] && kLrc[j].x || "";
+      $("kPrev").textContent = i > 0 ? L(i - 1) : "";
+      $("kNow").textContent = i >= 0 ? L(i) || "\u266A \u266A \u266A" : "\u266A \u266A \u266A";
+      $("kNext").textContent = L(i + 1);
+      $("kNext2").textContent = L(i + 2);
+    }
+    let p = 0;
+    if (i >= 0) {
+      const ln = kLrc[i], len = ln.x.length || 1;
+      if (ln.w && ln.w.length) {
+        let k = -1;
+        for (let j = 0; j < ln.w.length; j++) {
+          if (ln.w[j].t <= t) k = j;
+          else break;
+        }
+        if (k >= 0) {
+          const w = ln.w[k], wEnd = ln.w[k + 1] ? ln.w[k + 1].t : nx ? Math.min(nx.t, w.t + 1.2) : w.t + 1;
+          p = (w.c + w.w.length * Math.max(0, Math.min(1, (t - w.t) / Math.max(0.05, wEnd - w.t)))) / len;
+        }
+      } else {
+        const dur = Math.min(nx ? nx.t - ln.t : 4, len * 0.09 + 1.2);
+        p = (t - ln.t) / Math.max(0.4, dur * 0.9);
+      }
+    }
+    $("kNow").style.setProperty("--p", (Math.max(0, Math.min(1, p)) * 100).toFixed(1) + "%");
+  }, plainLines2 = function(txt) {
+    return String(txt || "").split(/\r?\n/).map((l) => l.replace(/\[[^\]]*\]/g, "").replace(/<[^>]*>/g, "").trim()).filter((l) => l && !/^\[/.test(l));
+  }, drawSync2 = function() {
+    if (!sync) return;
+    const i = sync.i, L = sync.lines;
+    $("ksPrev").textContent = i > 0 ? L[i - 1] : "Pulsa MARCAR justo cuando empiece cada frase";
+    $("ksNow").textContent = L[i] || "\xA1Terminado!";
+    $("ksNext").textContent = L[i + 1] || "";
+    $("ksCount").textContent = Math.min(i, L.length) + " de " + L.length;
+    $("ksMark").disabled = i >= L.length;
+  }, syncMark2 = function() {
+    if (!sync || sync.i >= sync.lines.length) return;
+    sync.times[sync.i] = Math.max(0, (U[cur].currentTime || 0) - latency2() - 0.15);
+    sync.i++;
+    drawSync2();
+    if (sync.i >= sync.lines.length) setTimeout(syncSave2, 400);
+  }, syncSave2 = function() {
+    if (!sync) return;
+    const n = sync.times.length;
+    if (!n) {
+      syncClose2();
+      return;
+    }
+    const f = (s) => {
+      const m = Math.floor(s / 60), r = s - m * 60;
+      return pad(m) + ":" + (r < 10 ? "0" : "") + r.toFixed(2);
+    };
+    const s0 = split(sync.t.name);
+    sync.t.lrc = "[ar:" + s0.a + "]\n[ti:" + s0.t + "]\n" + sync.lines.slice(0, n).map((l, j) => "[" + f(sync.times[j]) + "]" + l).join("\n");
+    sync.t.lrcOff = 0;
+    if (cfg.saveUsb) DB.put([rec(sync.t)]).catch(() => {
+    });
+    toast2("Letra sincronizada y guardada (" + n + " l\xEDneas).");
+    syncClose2();
+    renderK2();
+  }, syncClose2 = function() {
+    sync = null;
+    $("ks").classList.add("hidden");
+    U[cur].pause();
+  }, durOf2 = function(t) {
+    return new Promise((res) => {
+      if (t.dur) return res(t.dur);
+      const a = new Audio(), u = URL.createObjectURL(t.file);
+      let done = false;
+      const fin = (v) => {
+        if (done) return;
+        done = true;
+        URL.revokeObjectURL(u);
+        if (v) t.dur = v;
+        res(v || 0);
+      };
+      a.preload = "metadata";
+      a.onloadedmetadata = () => fin(a.duration);
+      a.onerror = () => fin(0);
+      a.src = u;
+      setTimeout(() => fin(0), 6e3);
+    });
+  }, renderLSong2 = function() {
+    const prev = $("kLSong").value;
+    $("kLSong").innerHTML = tracks.length ? tracks.map((t) => `<option value="${t.id}" ${t.id === prev ? "selected" : ""}>${esc(t.name)}${t.lrc ? " \xB7 con letra" : ""}</option>`).join("") : '<option value="">No hay canciones</option>';
+    const n = tracks.filter((t) => !t.lrc && !t.cdgBlob).length;
+    $("kLAll").textContent = n ? "Buscar letra para las " + n + " canciones sin letra" : "Todas las canciones tienen letra";
+    $("kLAll").disabled = !n;
+  }, fillQuery2 = function() {
+    const t = tracks.find((x) => x.id === $("kLSong").value);
+    if (t) {
+      const s = split(t.name);
+      $("kLQ").value = (s.a ? s.a + " " : "") + s.t;
+    }
+  }, applause2 = function() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try {
+      cctx = cctx || new AC();
+      if (cctx.state === "suspended") cctx.resume();
+      const c = cctx, sr = c.sampleRate, len = sr * 4, buf = c.createBuffer(2, len, sr);
+      for (let ch = 0; ch < 2; ch++) {
+        const d = buf.getChannelData(ch);
+        for (let k = 0; k < 1300; k++) {
+          const st = Math.floor(Math.random() * (len - 1500)), amp = Math.random() * 0.5 + 0.2;
+          for (let j = 0; j < 700; j++) d[st + j] += (Math.random() * 2 - 1) * amp * Math.exp(-j / 110);
+        }
+        for (let i = 0; i < len; i++) {
+          const env = Math.min(1, i / (sr * 0.25)) * Math.min(1, (len - i) / (sr * 1.5));
+          d[i] = Math.max(-1, Math.min(1, d[i] * env * 0.55));
+        }
+      }
+      const s = c.createBufferSource();
+      s.buffer = buf;
+      const f = c.createBiquadFilter();
+      f.type = "bandpass";
+      f.frequency.value = 1700;
+      f.Q.value = 0.5;
+      s.connect(f);
+      f.connect(c.destination);
+      s.start();
+    } catch (e) {
+    }
+  }, ambDesc2 = function(a) {
+    const al = a.list && cfg.lists.find((x) => x.id === a.list);
+    const src = a.src === "usb" ? (al ? 'Lista "' + al.name + '"' : "Canciones del USB") + (a.shuffle ? " en aleatorio" : "") : a.station ? a.station.name : "Radio de " + (CHIPS.find((c) => c[0] === a.tag) || [0, "cualquier estilo"])[1].toLowerCase();
+    return src + " \xB7 volumen " + Math.round(a.vol * 100) + " %";
+  }, renderAmbs2 = function() {
+    $("ambs").innerHTML = cfg.ambs.map((a) => `
+    <div class="amb ${activeAmb === a.id ? "on" : ""}">
+      <button class="ambGo" data-go="${a.id}"><b>${esc(a.name)}</b><small>${esc(ambDesc2(a))}</small></button>
+      <div class="ambEd">
+        <label>Volumen <input type="range" min="0" max="1" step="0.05" value="${a.vol}" data-avol="${a.id}"></label>
+        <button class="ghost sm" data-aupd="${a.id}">Guardar lo que suena</button>
+        <button class="ghost sm" data-adel="${a.id}">Borrar</button>
+      </div>
+    </div>`).join("") || '<p class="hint">No hay ambientes. Crea uno abajo.</p>';
+    $("ambQuick").innerHTML = cfg.ambs.map((a) => `<button data-go="${a.id}" class="${activeAmb === a.id ? "on" : ""}">${esc(a.name)}</button>`).join("");
+  }, findStation2 = function(a) {
+    if (a.station) return stations.find((s) => s.id === a.station.id) || a.station;
+    return stations.find((s) => hasTag(s, a.tag)) || Object.values(favs)[0] || stations[0];
+  }, applyAmb2 = function(a) {
+    activeAmb = a.id;
+    cfg.vol = a.vol;
+    $("vol").value = a.vol;
+    save();
+    applyVol2();
+    if (a.src === "usb") {
+      if (!tracks.length) {
+        toast2('"' + a.name + '" usa las canciones del USB, pero no hay ninguna cargada.');
+        renderAmbs2();
+        return;
+      }
+      const wasList = curList;
+      curList = a.list && cfg.lists.some((x) => x.id === a.list) ? a.list : "";
+      LS.set("list", curList);
+      editing = false;
+      shuffle = !!a.shuffle;
+      syncBtns();
+      makeOrder2();
+      if (mode === "usb" && isPlaying() && wasList === curList) {
+        renderAmbs2();
+        renderTracks2();
+        return;
+      }
+      if (!order.length) {
+        toast2('La lista de "' + a.name + '" est\xE1 vac\xEDa.');
+        renderTracks2();
+        return;
+      }
+      ti = -1;
+      playTrack(0);
+    } else {
+      const s = findStation2(a);
+      if (!s) {
+        toast2("A\xFAn no se han cargado las emisoras.");
+        return;
+      }
+      playStation(s);
+    }
+    renderAmbs2();
+    renderLock2();
+  }, snapshotInto2 = function(a) {
+    if (mode === "radio" && current) {
+      a.src = "radio";
+      a.station = { id: current.id, name: current.name, url: current.url, url2: current.url2, logo: current.logo, tags: current.tags, city: current.city };
+      a.tag = null;
+    } else if (mode === "usb") {
+      a.src = "usb";
+      a.shuffle = shuffle;
+      a.station = null;
+      a.list = curList || "";
+    } else return false;
+    a.vol = cfg.vol;
+    return true;
+  }, renderSched2 = function() {
+    $("hOn").checked = cfg.hours.on;
+    $("hOpen").value = cfg.hours.open;
+    $("hClose").value = cfg.hours.close;
+    $("hDays").innerHTML = dayChips("h", "h", cfg.hours.days);
+    $("sOn").checked = cfg.schedOn;
+    const opts = (sel) => cfg.ambs.map((a) => `<option value="${a.id}" ${a.id === sel ? "selected" : ""}>${esc(a.name)}</option>`).join("");
+    $("sched").innerHTML = cfg.sched.slice().sort((a, b) => toMin(a.from) - toMin(b.from)).map((s) => `
+    <div class="srow">
+      <label>Desde <input type="time" value="${esc(s.from)}" data-sfrom="${s.id}"></label>
+      <label>Ambiente <select data-samb="${s.id}">${opts(s.amb)}</select></label>
+      ${dayChips("s", s.id, s.days)}
+      <button class="ghost sm" data-sdel="${s.id}">Borrar</button>
+    </div>`).join("") || '<p class="hint">Sin franjas.</p>';
+  }, isOpen2 = function(now) {
+    const h = cfg.hours;
+    if (!h.on) return true;
+    const m = now.getHours() * 60 + now.getMinutes(), d = now.getDay(), o = toMin(h.open), c = toMin(h.close);
+    if (o === c) return h.days.indexOf(d) >= 0;
+    return o < c ? h.days.indexOf(d) >= 0 && m >= o && m < c : h.days.indexOf(d) >= 0 && m >= o || h.days.indexOf((d + 6) % 7) >= 0 && m < c;
+  }, currentEntry2 = function(now) {
+    const m = now.getHours() * 60 + now.getMinutes(), d = now.getDay();
+    const list = cfg.sched.filter((s) => s.days.indexOf(d) >= 0 && toMin(s.from) <= m).sort((a, b) => toMin(a.from) - toMin(b.from));
+    return list[list.length - 1];
+  }, renderMsgs2 = function() {
+    $("msgs").innerHTML = cfg.msgs.map((m) => `
+    <div class="mrow ${m.on ? "" : "off"}">
+      <textarea rows="2" data-mtext="${m.id}">${esc(m.text)}</textarea>
+      <div class="mline">
+        <label>Horas <input type="text" inputmode="numeric" value="${esc(m.times)}" placeholder="19:00, 21:00" data-mtimes="${m.id}"></label>
+        ${dayChips("m", m.id, m.days)}
+      </div>
+      <div class="mline">
+        <label class="sw"><input type="checkbox" ${m.on ? "checked" : ""} data-mon="${m.id}"> Activo</label>
+        <button class="ghost sm" data-mtest="${m.id}">Probar</button>
+        <button class="ghost sm" data-mdel="${m.id}">Borrar</button>
+      </div>
+    </div>`).join("") || '<p class="hint">Sin avisos.</p>';
+  }, chime2 = function() {
+    return new Promise((res) => {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return res();
+      try {
+        cctx = cctx || new AC();
+        if (cctx.state === "suspended") cctx.resume();
+        const t = cctx.currentTime;
+        [[659.25, 0], [523.25, 0.5]].forEach(([f, dl]) => {
+          const o = cctx.createOscillator(), g = cctx.createGain();
+          o.type = "sine";
+          o.frequency.value = f;
+          g.gain.setValueAtTime(1e-4, t + dl);
+          g.gain.exponentialRampToValueAtTime(0.4, t + dl + 0.02);
+          g.gain.exponentialRampToValueAtTime(1e-4, t + dl + 1.1);
+          o.connect(g);
+          g.connect(cctx.destination);
+          o.start(t + dl);
+          o.stop(t + dl + 1.2);
+        });
+      } catch (e) {
+      }
+      setTimeout(res, 1500);
+    });
+  }, speak2 = function(text) {
+    return new Promise((res) => {
+      const done = () => {
+        clearTimeout(tm);
+        res();
+      };
+      const tm = setTimeout(res, Math.max(5e3, text.length * 110));
+      if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === "undefined") return;
+      try {
+        const u = new SpeechSynthesisUtterance(text);
+        const vs = speechSynthesis.getVoices();
+        u.voice = vs.find((v) => /^es[-_]ES/i.test(v.lang)) || vs.find((v) => /^es/i.test(v.lang)) || null;
+        u.lang = "es-ES";
+        u.rate = 0.95;
+        u.onend = done;
+        u.onerror = done;
+        speechSynthesis.cancel();
+        speechSynthesis.speak(u);
+      } catch (e) {
+      }
+    });
+  }, nextMsg2 = function() {
+    const now = /* @__PURE__ */ new Date(), m = now.getHours() * 60 + now.getMinutes(), d = now.getDay();
+    let best = null;
+    cfg.msgs.forEach((x) => {
+      if (!x.on || x.days.indexOf(d) < 0) return;
+      parseTimes(x.times).forEach((t) => {
+        const tm = toMin(t);
+        if (tm > m && (!best || tm < best.m)) best = { m: tm, t };
+      });
+    });
+    return best;
+  }, tick2 = function() {
+    const now = /* @__PURE__ */ new Date(), m = now.getHours() * 60 + now.getMinutes(), d = now.getDay(), day = today();
+    const open = isOpen2(now);
+    if (!open && !closed) {
+      closed = true;
+      status2("Fuera de horario");
+      if (isPlaying()) anim2("close", 0, 3e4).then(() => {
+        stopAll2();
+        F.close = 1;
+        applyVol2();
+      });
+      else stopAll2();
+    }
+    if (open && closed) {
+      closed = false;
+      appliedKey = "";
+      status2("");
+    }
+    if (open && cfg.schedOn && !kActive) {
+      const e = currentEntry2(now);
+      if (e) {
+        const key = day + "|" + e.id + "|" + e.from + "|" + e.amb;
+        if (key !== appliedKey) {
+          appliedKey = key;
+          LS.set("applied", key);
+          const a = cfg.ambs.find((x) => x.id === e.amb);
+          if (a) applyAmb2(a);
+        }
+      }
+    }
+    const from = lastMin == null ? m : lastMin;
+    if (open) cfg.msgs.forEach((x) => {
+      if (!x.on || x.days.indexOf(d) < 0) return;
+      parseTimes(x.times).forEach((t) => {
+        const tm = toMin(t), key = day + "|" + x.id + "|" + t;
+        if (!fired.has(key) && tm <= m && tm >= from && m - tm < 5) {
+          fired.add(key);
+          announce(x.text);
+        }
+      });
+    });
+    lastMin = m;
+    renderLock2();
+  }, lock2 = function(fs) {
+    locked = true;
+    LS.set("locked", true);
+    $("lock").classList.remove("hidden");
+    if (fs && document.documentElement.requestFullscreen) {
+      const p = document.documentElement.requestFullscreen();
+      if (p && p.catch) p.catch(() => {
+      });
+    }
+    renderLock2();
+  }, unlock2 = function() {
+    locked = false;
+    LS.set("locked", false);
+    pinIn = "";
+    $("lock").classList.add("hidden");
+    if (document.fullscreenElement && document.exitFullscreen) {
+      const p = document.exitFullscreen();
+      if (p && p.catch) p.catch(() => {
+      });
+    }
+  }, renderLock2 = function() {
+    if (!locked) return;
+    const now = /* @__PURE__ */ new Date();
+    $("lClock").textContent = hm(now);
+    $("lDate").textContent = now.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" });
+    $("lTitle").textContent = mode ? $("nTitle").textContent : "Sin m\xFAsica";
+    $("lSub").textContent = mode ? $("nSub").textContent : "";
+    const a = cfg.ambs.find((x) => x.id === activeAmb);
+    $("lAmb").textContent = a ? a.name : "";
+    const n = nextMsg2();
+    $("lNext").textContent = n ? "Pr\xF3ximo aviso a las " + n.t : "";
+  }, askPin2 = function(ok) {
+    pinIn = "";
+    padOk = ok;
+    showPin2();
+    $("pad").classList.remove("hidden");
+  }, showPin2 = function() {
+    $("pinDots").textContent = "\u25CF".repeat(pinIn.length) + "\u25CB".repeat(Math.max(0, 4 - pinIn.length));
+  }, renderSet2 = function() {
+    $("setYt").value = cfg.ytKey || "";
+    $("setLat").value = cfg.kLat || 0;
+    $("latV").textContent = (cfg.kLat || 0) + " ms";
+    $("setFade").value = cfg.fade;
+    $("fadeV").textContent = cfg.fade ? cfg.fade + " s" : "sin fundido";
+    $("setLevel").checked = cfg.level;
+    $("setSave").checked = cfg.saveUsb;
+    $("setAwake").checked = cfg.awake;
+    $("backupName").textContent = cfg.backup ? cfg.backup.name : "La primera de tus favoritas";
+  }, renderAll2 = function() {
+    renderK2();
+    renderStats2();
+    renderJb2();
+    renderChips2();
+    renderGrid2();
+    renderTracks2();
+    renderAmbs2();
+    renderSched2();
+    renderMsgs2();
+    renderSet2();
+    syncBtns();
+  };
+  var applyVol = applyVol2, anim = anim2, initCtx = initCtx2, setVoice = setVoice2, setLevel = setLevel2, go = go2, bump = bump2, renderStats = renderStats2, stopAll = stopAll2, status = status2, toast = toast2, tab = tab2, renderChips = renderChips2, render = render2, renderGrid = renderGrid2, logoHtml = logoHtml2, stepStation = stepStation2, pickBackup = pickBackup2, reconnect = reconnect2, listIdx = listIdx2, makeOrder = makeOrder2, renderTracks = renderTracks2, setList = setList2, stepTrack = stepTrack2, setIcon = setIcon2, setNow = setNow2, showLive = showLive2, setMute = setMute2, request = request2, jbToast = jbToast2, renderJb = renderJb2, openJb = openJb2, closeJb = closeJb2, parseLrc = parseLrc2, findTrackFor = findTrackFor2, renderK = renderK2, syncNoVoice = syncNoVoice2, renderKv = renderKv2, openKv = openKv2, closeKv = closeKv2, countdown = countdown2, kEnded = kEnded2, loadYT = loadYT2, ytAdd = ytAdd2, ytCardsHtml = ytCardsHtml2, ytFailHtml = ytFailHtml2, catCards = catCards2, renderCat = renderCat2, catAdd = catAdd2, latency = latency2, lyrTime = lyrTime2, showOff = showOff2, nudge = nudge2, kFrame = kFrame2, plainLines = plainLines2, drawSync = drawSync2, syncMark = syncMark2, syncSave = syncSave2, syncClose = syncClose2, durOf = durOf2, renderLSong = renderLSong2, fillQuery = fillQuery2, applause = applause2, ambDesc = ambDesc2, renderAmbs = renderAmbs2, findStation = findStation2, applyAmb = applyAmb2, snapshotInto = snapshotInto2, renderSched = renderSched2, isOpen = isOpen2, currentEntry = currentEntry2, renderMsgs = renderMsgs2, chime = chime2, speak = speak2, nextMsg = nextMsg2, tick = tick2, lock = lock2, unlock = unlock2, renderLock = renderLock2, askPin = askPin2, showPin = showPin2, renderSet = renderSet2, renderAll = renderAll2;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s != null ? s : "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const LS = {
+    get(k, d) {
+      try {
+        const v = localStorage.getItem("musica." + k);
+        return v ? JSON.parse(v) : d;
+      } catch (e) {
+        return d;
+      }
+    },
+    set(k, v) {
+      try {
+        localStorage.setItem("musica." + k, JSON.stringify(v));
+      } catch (e) {
+      }
+    }
+  };
+  const uid = () => Math.random().toString(36).slice(2, 9);
+  const pad = (n) => String(n).padStart(2, "0");
+  const hm = (d) => pad(d.getHours()) + ":" + pad(d.getMinutes());
+  const toMin = (s) => {
+    const p = String(s || "0:0").split(":");
+    return (+p[0] || 0) * 60 + (+p[1] || 0);
+  };
+  const today = () => {
+    const d = /* @__PURE__ */ new Date();
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  };
+  const parseTimes = (s) => String(s || "").split(/[,;\s]+/).filter((t) => /^\d{1,2}:\d{2}$/.test(t)).map((t) => pad(t.split(":")[0]) + ":" + t.split(":")[1]);
+  const DAYS = [[1, "L"], [2, "M"], [3, "X"], [4, "J"], [5, "V"], [6, "S"], [0, "D"]];
+  const ALL = [1, 2, 3, 4, 5, 6, 0];
+  const PLAY = "M8 5v14l11-7z", PAUSE = "M6 5h4v14H6zM14 5h4v14h-4z";
+  const TAGS = {
+    news: ["news", "noticias", "talk", "informaci", "actualidad"],
+    sports: ["sport", "deporte", "futbol", "f\xFAtbol"],
+    pop: ["pop", "hits", "\xE9xitos", "exitos", "top 40"],
+    rock: ["rock"],
+    dance: ["dance", "electr", "house"],
+    classical: ["classical", "cl\xE1sica", "clasica"],
+    flamenco: ["flamenco", "rumba"],
+    "80s": ["80s", "80", "oldies", "cl\xE1sicos"]
+  };
+  const hasTag = (s, k) => (TAGS[k] || [k]).some((t) => s.tags.indexOf(t) >= 0);
+  const DEF = {
+    vol: 0.8,
+    fade: 4,
+    level: true,
+    saveUsb: true,
+    awake: true,
+    pin: "0000",
+    backup: null,
+    schedOn: false,
+    kLat: 0,
+    ytKey: "",
+    jbWait: 30,
+    jbMax: 20,
+    jbRadio: true,
+    jbHide: [],
+    lists: [],
+    ambs: [
+      { id: "des", name: "Desayuno", src: "radio", tag: "news", station: null, vol: 0.55, shuffle: false },
+      { id: "com", name: "Comida", src: "usb", vol: 0.5, shuffle: true },
+      { id: "aft", name: "Fiesta", src: "radio", tag: "pop", station: null, vol: 0.75, shuffle: false },
+      { id: "par", name: "Partido", src: "radio", tag: "sports", station: null, vol: 0.45, shuffle: false }
+    ],
+    sched: [
+      { id: "s1", from: "07:00", amb: "des", days: ALL.slice() },
+      { id: "s2", from: "13:00", amb: "com", days: ALL.slice() },
+      { id: "s3", from: "18:00", amb: "aft", days: ALL.slice() }
+    ],
+    hours: { on: false, open: "07:00", close: "23:30", days: ALL.slice() },
+    msgs: [
+      { id: "m1", text: "\xA1La cena est\xE1 lista! Todos a la mesa.", times: "21:30", days: ALL.slice(), on: false },
+      { id: "m2", text: "Atenci\xF3n: empieza el karaoke en cinco minutos. Id calentando la voz.", times: "23:00", days: [5, 6], on: false }
+    ]
+  };
+  let cfg = Object.assign({}, DEF, LS.get("cfg", {}));
+  const save = () => LS.set("cfg", cfg);
+  const auR = $("auR"), U = [$("uA"), $("uB")];
+  const F = { r: 1, u0: 1, u1: 1, duck: 1, close: 1 };
+  let muted = false;
+  const anims = {};
+  let ctx = null, comp = null, makeup = null;
+  const nGains = [], kGains = [];
+  let pending = null;
+  $("gate").onclick = () => {
+    $("gate").classList.add("hidden");
+    if (ctx && ctx.state === "suspended") ctx.resume();
+    const f = pending;
+    pending = null;
+    if (f) f();
+  };
+  document.addEventListener("pointerdown", () => {
+    if (ctx && ctx.state === "suspended") ctx.resume();
+  });
+  let mode = null, current = null, radioWant = false;
+  let stations = [], filtered = [], api = null;
+  let favs = LS.get("favs", {});
+  let chip = LS.get("chip", "todas");
+  let tracks = [], order = [], ti = -1, cur = 0, xfading = false;
+  let shuffle = false, repeat = true;
+  let activeAmb = null, locked = false, closed = false;
+  let queue = LS.get("queue", []), curIsReq = false, resumeAfter = null, jbNext = 0, jbOpen = false;
+  const saveQ = () => LS.set("queue", queue);
+  let stats = LS.get("stats", {});
+  const isPlaying = () => mode === "radio" ? !auR.paused : mode === "usb" ? !U[cur].paused : false;
+  const TABS = ["radio", "usb", "jb", "kar", "amb", "sch", "msg", "set"];
+  $("tabs").onclick = (e) => {
+    const b = e.target.closest("button");
+    if (b) tab2(b.dataset.tab);
+  };
+  const MIRRORS = ["https://all.api.radio-browser.info", "https://de1.api.radio-browser.info", "https://at1.api.radio-browser.info", "https://nl1.api.radio-browser.info", "https://de2.api.radio-browser.info", "https://fi1.api.radio-browser.info"];
+  const CHIPS = [["todas", "Todas"], ["favs", "\u2605 Favoritas"], ["news", "Noticias"], ["sports", "Deportes"], ["pop", "Pop"], ["rock", "Rock"], ["dance", "Dance"], ["classical", "Cl\xE1sica"], ["flamenco", "Flamenco"], ["80s", "Cl\xE1sicos"]];
+  async function loadStations() {
+    const cache = LS.get("cache", null);
+    if (cache && Date.now() - cache.t < 864e5 && cache.list && cache.list.length) {
+      stations = cache.list;
+      render2();
+      return;
+    }
+    $("rMsg").classList.remove("hidden");
+    let lastErr = "";
+    for (const m of MIRRORS) {
+      $("rMsg").textContent = "Cargando emisoras de Espa\xF1a\u2026 (" + m.replace("https://", "") + ")";
+      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const to = setTimeout(() => ctrl && ctrl.abort(), 9e3);
+      try {
+        const r = await fetch(m + "/json/stations/search?countrycode=ES&hidebroken=true&order=clickcount&reverse=true&limit=600", ctrl ? { signal: ctrl.signal } : {});
+        clearTimeout(to);
+        if (!r.ok) {
+          lastErr = "HTTP " + r.status;
+          continue;
+        }
+        const data = await r.json();
+        api = m;
+        const seen = /* @__PURE__ */ new Set();
+        stations = data.filter((s) => {
+          const k = s.name.trim().toLowerCase();
+          if (seen.has(k) || !(s.url_resolved || s.url)) return false;
+          seen.add(k);
+          return true;
+        }).map((s) => ({
+          id: s.stationuuid,
+          name: s.name.trim(),
+          url: s.url_resolved || s.url,
+          url2: s.url,
+          logo: s.favicon || "",
+          tags: (s.tags || "").toLowerCase(),
+          city: s.state || "",
+          codec: s.codec || "",
+          br: s.bitrate || 0
+        }));
+        LS.set("cache", { t: Date.now(), list: stations });
+        render2();
+        return;
+      } catch (e) {
+        clearTimeout(to);
+        lastErr = e.name === "AbortError" ? "sin respuesta" : e.message || e.name;
+      }
+    }
+    if (cache && cache.list && cache.list.length) {
+      stations = cache.list;
+      render2();
+      return;
+    }
+    stations = Object.values(favs);
+    const sandbox = !/^(https?|file|content):$/.test(location.protocol) || window.top !== window.self;
+    $("rMsg").innerHTML = (sandbox ? "La app est\xE1 abierta dentro de una vista previa que no deja conectarse a internet. \xC1brela directamente en Chrome." : "No se ha podido cargar la lista de emisoras. Revisa la conexi\xF3n a internet.") + "<br><small>Detalle: " + esc(lastErr || "desconocido") + '</small><button id="retry">Reintentar</button>';
+    $("retry").onclick = loadStations;
+    if (stations.length) renderGrid2();
+  }
+  $("chips").onclick = (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    chip = b.dataset.k;
+    LS.set("chip", chip);
+    renderChips2();
+    renderGrid2();
+  };
+  $("q").oninput = renderGrid2;
+  $("grid").onclick = (e) => {
+    const f = e.target.closest("[data-fav]");
+    if (f) {
+      const id = f.dataset.fav, s2 = stations.find((x) => x.id === id) || favs[id];
+      if (favs[id]) delete favs[id];
+      else if (s2) favs[id] = s2;
+      LS.set("favs", favs);
+      renderGrid2();
+      return;
+    }
+    const c = e.target.closest(".st");
+    if (!c) return;
+    const s = filtered.find((x) => x.id === c.dataset.id);
+    if (s) {
+      activeAmb = null;
+      playStation(s);
+    }
+  };
+  $("grid").onkeydown = (e) => {
+    if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("st")) {
+      e.preventDefault();
+      e.target.click();
+    }
+  };
+  async function stopUsb(ms) {
+    if (mode !== "usb") return;
+    await Promise.all([anim2("u0", 0, ms), anim2("u1", 0, ms)]);
+    U.forEach((e) => e.pause());
+  }
+  async function playStation(s, ms) {
+    if (!s) return;
+    ms = ms == null ? 700 : ms;
+    await stopUsb(ms);
+    if (mode === "radio" && !auR.paused) await anim2("r", 0, ms / 2);
+    mode = "radio";
+    current = s;
+    radioWant = true;
+    tries = 0;
+    stuck = 0;
+    curIsReq = false;
+    resumeAfter = null;
+    auR.src = s.url;
+    auR.dataset.alt = s.url2 && s.url2 !== s.url ? s.url2 : "";
+    F.r = 0;
+    applyVol2();
+    go2(auR);
+    anim2("r", 1, ms);
+    setNow2(s.name, [s.city, s.codec && s.codec + (s.br ? " " + s.br + " kbps" : "")].filter(Boolean).join(" \xB7 ") || "Radio", logoHtml2(s));
+    showLive2(true);
+    LS.set("last", s);
+    renderGrid2();
+    renderTracks2();
+    renderAmbs2();
+    if (api) fetch(api + "/json/url/" + encodeURIComponent(s.id)).catch(() => {
+    });
+  }
+  let tries = 0, lastT = -1, stuck = 0, rcT = null;
+  auR.addEventListener("error", reconnect2);
+  auR.addEventListener("ended", reconnect2);
+  auR.addEventListener("playing", () => {
+    tries = 0;
+    stuck = 0;
+    if (!closed) status2("");
+    $("live").textContent = "En directo";
+  });
+  auR.addEventListener("waiting", () => {
+    if (mode === "radio") $("live").textContent = "Conectando\u2026";
+  });
+  setInterval(() => {
+    if (mode !== "radio" || !radioWant || auR.paused) {
+      stuck = 0;
+      return;
+    }
+    if (auR.currentTime === lastT) {
+      if (++stuck >= 3) {
+        stuck = 0;
+        reconnect2();
+      }
+    } else {
+      stuck = 0;
+      lastT = auR.currentTime;
+    }
+  }, 5e3);
+  const DB = {
+    open() {
+      return new Promise((res, rej) => {
+        if (!window.indexedDB) return rej(new Error("sin IndexedDB"));
+        const r = indexedDB.open("musica", 1);
+        r.onupgradeneeded = () => r.result.createObjectStore("t", { keyPath: "id" });
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => rej(r.error);
+      });
+    },
+    async run(modeTx, fn) {
+      const db = await this.open();
+      return new Promise((res, rej) => {
+        const tx = db.transaction("t", modeTx), st = tx.objectStore("t");
+        let out;
+        const q = fn(st);
+        if (q) q.onsuccess = () => {
+          out = q.result;
+        };
+        tx.oncomplete = () => res(out);
+        tx.onerror = () => rej(tx.error);
+      });
+    },
+    all() {
+      return this.run("readonly", (st) => st.getAll());
+    },
+    put(items) {
+      return this.run("readwrite", (st) => {
+        items.forEach((i) => st.put(i));
+      });
+    },
+    clear() {
+      return this.run("readwrite", (st) => {
+        st.clear();
+      });
+    }
+  };
+  const sortTracks = () => tracks.sort((a, b) => a.name.localeCompare(b.name, "es", { numeric: true, sensitivity: "base" }));
+  $("files").onchange = (e) => {
+    const add = [].slice.call(e.target.files).filter((f) => /^audio/.test(f.type) || /\.(mp3|m4a|aac|flac|ogg|oga|wav|opus)$/i.test(f.name)).map((f) => ({ id: uid(), name: f.name.replace(/\.[^.]+$/, "").replace(/_/g, " "), fname: f.name.replace(/\.[^.]+$/, ""), file: f }));
+    const extra = [].slice.call(e.target.files).filter((f) => /\.(lrc|cdg)$/i.test(f.name));
+    e.target.value = "";
+    if (extra.length) setTimeout(() => attachK(extra), 300);
+    if (!add.length) return;
+    tracks = tracks.concat(add);
+    sortTracks();
+    makeOrder2();
+    renderTracks2();
+    renderJb2();
+    renderK2();
+    if (curList) {
+      const l = cfg.lists.find((x) => x.id === curList);
+      if (l) {
+        add.forEach((t) => l.ids.push(t.id));
+        save();
+        makeOrder2();
+        renderTracks2();
+      }
+    }
+    if (cfg.saveUsb) {
+      if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {
+      });
+      DB.put(add.map(rec)).then(() => toast2(add.length + " canciones guardadas en la tablet. Ya no har\xE1 falta el USB.")).catch(() => toast2("No se han podido guardar en la tablet (falta espacio). Funcionar\xE1n mientras no cierres la app."));
+    }
+    tagAll(add);
+  };
+  const rec = (t) => ({ id: t.id, name: t.name, fname: t.fname || "", blob: t.file, tagged: !!t.tagged, album: t.album || "", coverBlob: t.coverBlob || null, lrc: t.lrc || "", lrcOff: t.lrcOff || 0, cdgBlob: t.cdgBlob || null });
+  async function readTags(file) {
+    const head = new Uint8Array(await file.slice(0, 10).arrayBuffer());
+    if (head[0] !== 73 || head[1] !== 68 || head[2] !== 51) return null;
+    const ver = head[3], size = (head[6] & 127) << 21 | (head[7] & 127) << 14 | (head[8] & 127) << 7 | head[9] & 127;
+    const b = new Uint8Array(await file.slice(10, 10 + Math.min(size, 4e6)).arrayBuffer());
+    const out = {};
+    const dec = (bytes, enc) => {
+      try {
+        if (enc === 1 || enc === 2) {
+          let le = enc === 1, st = 0;
+          if (bytes[0] === 255 && bytes[1] === 254) {
+            le = true;
+            st = 2;
+          } else if (bytes[0] === 254 && bytes[1] === 255) {
+            le = false;
+            st = 2;
+          }
+          return new TextDecoder(le ? "utf-16le" : "utf-16be").decode(bytes.subarray(st));
+        }
+        return new TextDecoder(enc === 3 ? "utf-8" : "latin1").decode(bytes);
+      } catch (e) {
+        return "";
+      }
+    };
+    const clean = (t) => {
+      const z = t.indexOf("\0");
+      return (z >= 0 ? t.slice(0, z) : t).trim();
+    };
+    const endStr = (arr, i2, enc) => {
+      if (enc === 1 || enc === 2) {
+        while (i2 < arr.length - 1 && !(arr[i2] === 0 && arr[i2 + 1] === 0)) i2 += 2;
+        return i2 + 2;
+      }
+      while (i2 < arr.length && arr[i2] !== 0) i2++;
+      return i2 + 1;
+    };
+    let i = head[5] & 64 && ver > 2 ? 4 + (ver === 4 ? ((b[0] & 127) << 21 | (b[1] & 127) << 14 | (b[2] & 127) << 7 | b[3] & 127) - 4 : b[0] << 24 | b[1] << 16 | b[2] << 8 | b[3]) : 0;
+    const idLen = ver === 2 ? 3 : 4, hLen = ver === 2 ? 6 : 10;
+    while (i + hLen < b.length) {
+      const id = String.fromCharCode.apply(null, b.subarray(i, i + idLen));
+      if (!/^[A-Z0-9]+$/.test(id)) break;
+      const sz = ver === 2 ? b[i + 3] << 16 | b[i + 4] << 8 | b[i + 5] : ver === 4 ? (b[i + 4] & 127) << 21 | (b[i + 5] & 127) << 14 | (b[i + 6] & 127) << 7 | b[i + 7] & 127 : b[i + 4] << 24 | b[i + 5] << 16 | b[i + 6] << 8 | b[i + 7];
+      const f = b.subarray(i + hLen, i + hLen + sz);
+      if (sz <= 0) break;
+      if (id === "TIT2" || id === "TT2") out.t = clean(dec(f.subarray(1), f[0]));
+      else if (id === "TPE1" || id === "TP1") out.a = clean(dec(f.subarray(1), f[0]));
+      else if (id === "TALB" || id === "TAL") out.al = clean(dec(f.subarray(1), f[0]));
+      else if ((id === "APIC" || id === "PIC") && !out.cover) {
+        const enc = f[0];
+        let j, mime;
+        if (id === "PIC") {
+          mime = String.fromCharCode(f[1], f[2], f[3]).toLowerCase() === "png" ? "image/png" : "image/jpeg";
+          j = 5;
+        } else {
+          j = endStr(f, 1, 0);
+          mime = dec(f.subarray(1, j - 1), 0) || "image/jpeg";
+          if (mime.indexOf("/") < 0) mime = "image/" + mime.toLowerCase().replace("jpg", "jpeg");
+          j += 1;
+        }
+        j = endStr(f, j, enc);
+        if (j < f.length) out.cover = new Blob([f.slice(j)], { type: mime });
+      }
+      i += hLen + sz;
+    }
+    return out;
+  }
+  let tagging = false;
+  async function tagAll(list) {
+    if (tagging) return;
+    tagging = true;
+    let n = 0;
+    for (const t of list) {
+      if (t.tagged) continue;
+      try {
+        const m = await readTags(t.file);
+        if (m) {
+          if (m.t) t.name = (m.a ? m.a + " - " : "") + m.t;
+          t.album = m.al || "";
+          if (m.cover) {
+            t.coverBlob = m.cover;
+            t.cover = URL.createObjectURL(m.cover);
+          }
+        }
+      } catch (e) {
+      }
+      t.tagged = true;
+      if (cfg.saveUsb) DB.put([rec(t)]).catch(() => {
+      });
+      if (++n % 25 === 0) {
+        sortTracks();
+        makeOrder2();
+        renderTracks2();
+        renderJb2();
+      }
+    }
+    tagging = false;
+    sortTracks();
+    makeOrder2();
+    renderTracks2();
+    renderJb2();
+    renderK2();
+    const left = tracks.filter((t) => !t.tagged);
+    if (left.length) tagAll(left);
+  }
+  const coverHtml = (t, cls) => t && t.cover ? `<div class="${cls || "logo"}"><img src="${t.cover}" alt=""></div>` : `<div class="${cls || "logo"}">\u266A</div>`;
+  const trackAt = (p) => tracks[order[p]];
+  let editing = false, curList = LS.get("list", "");
+  $("tracks").onclick = (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    activeAmb = null;
+    curIsReq = false;
+    const ix = +b.dataset.i;
+    let p = order.indexOf(ix);
+    if (p < 0) {
+      order.splice(ti + 1, 0, ix);
+      p = ti + 1;
+    }
+    playTrack(p);
+  };
+  $("tracks").onchange = (e) => {
+    const id = e.target.dataset.inl;
+    const l = cfg.lists.find((x) => x.id === curList);
+    if (!id || !l) return;
+    l.ids = l.ids.filter((x) => x !== id);
+    if (e.target.checked) l.ids.push(id);
+    save();
+  };
+  $("listSel").onchange = () => setList2($("listSel").value);
+  $("listNew").onclick = () => {
+    const n = $("listName").value.trim();
+    if (!n) {
+      toast2("Escribe el nombre de la lista.");
+      $("listName").focus();
+      return;
+    }
+    const l = { id: uid(), name: n, ids: [] };
+    cfg.lists.push(l);
+    save();
+    $("listName").value = "";
+    setList2(l.id);
+    editing = true;
+    renderTracks2();
+    toast2('Lista "' + n + '" creada. Marca sus canciones.');
+  };
+  $("listEdit").onclick = () => {
+    editing = !editing;
+    if (!editing) makeOrder2();
+    renderTracks2();
+  };
+  $("listDel").onclick = () => {
+    const b = $("listDel");
+    if (!b.dataset.sure) {
+      b.dataset.sure = 1;
+      b.textContent = "\xBFSeguro?";
+      setTimeout(() => {
+        delete b.dataset.sure;
+        b.textContent = "Borrar lista";
+      }, 3e3);
+      return;
+    }
+    delete b.dataset.sure;
+    b.textContent = "Borrar lista";
+    cfg.lists = cfg.lists.filter((x) => x.id !== curList);
+    cfg.ambs.forEach((a) => {
+      if (a.list === curList) a.list = "";
+    });
+    save();
+    setList2("");
+  };
+  async function playTrack(p, xf) {
+    if (p < 0 || p >= order.length) return;
+    const t = trackAt(p);
+    if (mode === "radio") {
+      radioWant = false;
+      await anim2("r", 0, 700);
+      auR.pause();
+    }
+    initCtx2();
+    if (ctx && ctx.state === "suspended") ctx.resume();
+    const prevEl = U[cur], wasPlaying = mode === "usb" && !prevEl.paused;
+    const nx = wasPlaying ? 1 - cur : cur, el = U[nx];
+    if (el._url) URL.revokeObjectURL(el._url);
+    el._url = URL.createObjectURL(t.file);
+    el.src = el._url;
+    mode = "usb";
+    current = null;
+    ti = p;
+    const k = "u" + nx, kp = "u" + cur;
+    if (wasPlaying) {
+      const ms = xf ? cfg.fade * 1e3 : 700;
+      F[k] = 0;
+      applyVol2();
+      go2(el);
+      xfading = true;
+      cur = nx;
+      anim2(kp, 0, ms).then(() => {
+        prevEl.pause();
+        xfading = false;
+      });
+      anim2(k, 1, ms);
+    } else {
+      F[k] = 1;
+      applyVol2();
+      go2(el);
+    }
+    const lst = curList && cfg.lists.find((x) => x.id === curList);
+    const sp = split(t.name);
+    setNow2(sp.t, (sp.a ? sp.a + " \xB7 " : "") + (lst ? lst.name : "USB"), coverHtml(t));
+    bump2(t, "n");
+    showLive2(false);
+    renderTracks2();
+    renderGrid2();
+    renderAmbs2();
+  }
+  U.forEach((el, i) => {
+    el.addEventListener("timeupdate", () => {
+      if (i !== cur || mode !== "usb") return;
+      if (!seeking) {
+        $("cur").textContent = fmt(el.currentTime);
+        $("dur").textContent = fmt(el.duration);
+        $("seek").value = el.duration ? el.currentTime / el.duration * 100 : 0;
+      }
+      if (!kActive && cfg.fade > 0 && !xfading && el.duration > cfg.fade * 3 && el.duration - el.currentTime <= cfg.fade && (repeat || ti < order.length - 1)) stepTrack2(1, true);
+    });
+    el.addEventListener("ended", () => {
+      if (i === cur && mode === "usb" && !xfading) {
+        if (sync) syncSave2();
+        else if (kActive) kEnded2();
+        else stepTrack2(1);
+      }
+    });
+    el.addEventListener("error", () => {
+      if (i === cur && mode === "usb" && el.getAttribute("src")) {
+        status2("Formato no compatible, saltando\u2026");
+        setTimeout(() => {
+          status2("");
+          stepTrack2(1);
+        }, 1200);
+      }
+    });
+    el.addEventListener("play", setIcon2);
+    el.addEventListener("pause", setIcon2);
+  });
+  auR.addEventListener("play", setIcon2);
+  auR.addEventListener("pause", setIcon2);
+  const syncBtns = () => {
+    $("shuf").classList.toggle("on", shuffle);
+    $("rep").classList.toggle("on", repeat);
+  };
+  $("shuf").onclick = () => {
+    shuffle = !shuffle;
+    syncBtns();
+    makeOrder2();
+    renderTracks2();
+  };
+  $("rep").onclick = () => {
+    repeat = !repeat;
+    syncBtns();
+  };
+  $("clear").onclick = () => {
+    if (!tracks.length) return;
+    if (!$("clear").dataset.sure) {
+      $("clear").dataset.sure = 1;
+      $("clear").textContent = "\xBFSeguro? Toca otra vez";
+      setTimeout(() => {
+        delete $("clear").dataset.sure;
+        $("clear").textContent = "Vaciar lista";
+      }, 3e3);
+      return;
+    }
+    delete $("clear").dataset.sure;
+    $("clear").textContent = "Vaciar lista";
+    if (mode === "usb") {
+      U.forEach((e) => {
+        e.pause();
+        e.removeAttribute("src");
+        e.load();
+      });
+      mode = null;
+      setNow2("Nada sonando", "Elige una emisora, tus canciones o un ambiente", "\u266A");
+      setIcon2();
+    }
+    tracks = [];
+    order = [];
+    ti = -1;
+    queue = [];
+    saveQ();
+    renderTracks2();
+    renderJb2();
+    DB.clear().catch(() => {
+    });
+  };
+  const fmt = (t) => !isFinite(t) ? "0:00" : Math.floor(t / 60) + ":" + pad(Math.floor(t % 60));
+  let seeking = false;
+  $("seek").oninput = () => {
+    seeking = true;
+    $("cur").textContent = fmt($("seek").value / 100 * U[cur].duration);
+  };
+  $("seek").onchange = () => {
+    const el = U[cur];
+    if (el.duration) el.currentTime = $("seek").value / 100 * el.duration;
+    seeking = false;
+  };
+  $("pp").onclick = () => {
+    if (!mode) {
+      const last2 = LS.get("last", null);
+      if (tracks.length && !last2) return playTrack(0);
+      if (last2) return playStation(last2);
+      return;
+    }
+    if (isPlaying()) {
+      if (mode === "radio") radioWant = false;
+      (mode === "radio" ? auR : U[cur]).pause();
+      return;
+    }
+    if (mode === "radio" && current) {
+      radioWant = true;
+      F.r = 1;
+      applyVol2();
+      auR.src = current.url;
+      go2(auR);
+    } else if (mode === "usb") {
+      initCtx2();
+      if (ctx && ctx.state === "suspended") ctx.resume();
+      F["u" + cur] = 1;
+      applyVol2();
+      go2(U[cur]);
+    }
+  };
+  $("next").onclick = () => mode === "usb" ? stepTrack2(1) : stepStation2(1);
+  $("prev").onclick = () => {
+    if (mode === "usb") {
+      if (U[cur].currentTime > 4) U[cur].currentTime = 0;
+      else stepTrack2(-1);
+    } else stepStation2(-1);
+  };
+  $("vol").value = cfg.vol;
+  applyVol2();
+  $("vol").oninput = () => {
+    cfg.vol = +$("vol").value;
+    applyVol2();
+    save();
+  };
+  $("mute").onclick = () => setMute2(!muted);
+  const SLEEP = [0, 15, 30, 60, 90];
+  let si = 0, sleepT = null, sleepEnd = 0, sleepTick = null;
+  $("sleep").onclick = () => {
+    si = (si + 1) % SLEEP.length;
+    clearTimeout(sleepT);
+    clearInterval(sleepTick);
+    const m = SLEEP[si];
+    $("sleep").classList.toggle("on", m > 0);
+    if (!m) {
+      $("sleep").textContent = "Apagado: no";
+      return;
+    }
+    sleepEnd = Date.now() + m * 6e4;
+    const upd = () => {
+      $("sleep").textContent = "Apagado: " + Math.ceil((sleepEnd - Date.now()) / 6e4) + " min";
+    };
+    upd();
+    sleepTick = setInterval(upd, 3e4);
+    sleepT = setTimeout(() => {
+      anim2("close", 0, 2e4).then(() => {
+        stopAll2();
+        F.close = 1;
+        applyVol2();
+      });
+      si = 0;
+      clearInterval(sleepTick);
+      $("sleep").textContent = "Apagado: no";
+      $("sleep").classList.remove("on");
+    }, m * 6e4);
+  };
+  if ("mediaSession" in navigator) {
+    const ms = navigator.mediaSession;
+    try {
+      ms.setActionHandler("play", () => $("pp").click());
+      ms.setActionHandler("pause", () => {
+        if (isPlaying()) $("pp").click();
+      });
+      ms.setActionHandler("nexttrack", () => $("next").click());
+      ms.setActionHandler("previoustrack", () => $("prev").click());
+    } catch (e) {
+    }
+  }
+  const split = (n) => {
+    const i = n.indexOf(" - ");
+    return i > 0 ? { a: n.slice(0, i).trim(), t: n.slice(i + 3).trim() } : { a: "", t: n };
+  };
+  const visible = () => tracks.filter((t) => cfg.jbHide.indexOf(t.id) < 0);
+  $("jbOpen").onclick = openJb2;
+  $("jvExit").onclick = () => askPin2(closeJb2);
+  $("jvQ").oninput = renderJb2;
+  $("jvList").onclick = (e) => {
+    const b = e.target.closest("[data-req]");
+    if (b) request2(b.dataset.req);
+  };
+  $("jbQueue").onclick = (e) => {
+    const b = e.target.closest("[data-qdel]");
+    if (!b) return;
+    queue = queue.filter((x) => x !== b.dataset.qdel);
+    saveQ();
+    renderJb2();
+  };
+  $("jbClear").onclick = () => {
+    queue = [];
+    saveQ();
+    renderJb2();
+  };
+  $("stReset").onclick = () => {
+    const b = $("stReset");
+    if (!b.dataset.sure) {
+      b.dataset.sure = 1;
+      b.textContent = "\xBFSeguro?";
+      setTimeout(() => {
+        delete b.dataset.sure;
+        b.textContent = "Poner a cero";
+      }, 3e3);
+      return;
+    }
+    delete b.dataset.sure;
+    b.textContent = "Poner a cero";
+    stats = {};
+    LS.set("stats", stats);
+    renderStats2();
+  };
+  $("jbAll").onclick = () => {
+    cfg.jbHide = [];
+    save();
+    renderJb2();
+  };
+  $("jbNone").onclick = () => {
+    cfg.jbHide = tracks.map((t) => t.id);
+    save();
+    renderJb2();
+  };
+  $("v-jb").addEventListener("change", (e) => {
+    const t = e.target;
+    if (t.dataset.jbvis) {
+      const id = t.dataset.jbvis;
+      cfg.jbHide = cfg.jbHide.filter((x) => x !== id);
+      if (!t.checked) cfg.jbHide.push(id);
+    } else if (t.id === "jbWait") cfg.jbWait = Math.max(0, +t.value || 0);
+    else if (t.id === "jbMaxI") cfg.jbMax = Math.max(1, +t.value || 1);
+    else if (t.id === "jbRadio") cfg.jbRadio = t.checked;
+    save();
+    renderJb2();
+  });
+  const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
+  let kTrack = null, kIsYt = false, ytP = null, ytReady = null, ytRes = [];
+  let kq = LS.get("kq", []), kActive = false, kCur = null, kvOpen = false, kLrc = null, kLast = -1, kVoiceOff = false, kPaused = false;
+  const saveKq = () => LS.set("kq", kq);
+  async function attachK(files) {
+    let ok = 0;
+    const miss = [];
+    for (const f of files) {
+      const base = f.name.replace(/\.[^.]+$/, "");
+      if (/\.cdg$/i.test(f.name)) {
+        const t = findTrackFor2(base);
+        if (t) {
+          t.cdgBlob = f;
+          t.cdgBuf = null;
+          ok++;
+          if (cfg.saveUsb) DB.put([rec(t)]).catch(() => {
+          });
+        } else miss.push(f.name);
+      } else {
+        const txt = await f.text();
+        const p = parseLrc2(txt);
+        if (!p.lines.length) {
+          miss.push(f.name + " (sin tiempos)");
+          continue;
+        }
+        const t = findTrackFor2(base, p.meta);
+        if (t) {
+          t.lrc = txt;
+          ok++;
+          if (cfg.saveUsb) DB.put([rec(t)]).catch(() => {
+          });
+        } else miss.push(f.name);
+      }
+    }
+    renderK2();
+    toast2(ok + " archivos asociados a sus canciones" + (miss.length ? ". Sin canci\xF3n: " + miss.slice(0, 3).join(", ") + (miss.length > 3 ? "\u2026" : "") : "."));
+  }
+  $("kFiles").onchange = (e) => {
+    const f = [].slice.call(e.target.files);
+    e.target.value = "";
+    if (f.length) attachK(f);
+  };
+  const CDG = {
+    data: null,
+    pos: 0,
+    dirty: true,
+    px: new Uint8Array(300 * 216),
+    pal: [],
+    reset() {
+      this.px.fill(0);
+      this.pal = [];
+      for (let i = 0; i < 16; i++) this.pal.push([0, 0, 0]);
+      this.pos = 0;
+      this.dirty = true;
+    },
+    load(buf) {
+      this.data = new Uint8Array(buf);
+      this.reset();
+    },
+    to(t) {
+      if (!this.data) return;
+      const target = Math.min(Math.floor(t * 300), this.data.length / 24 | 0);
+      if (target < this.pos) this.reset();
+      while (this.pos < target) {
+        this.pkt(this.pos * 24);
+        this.pos++;
+      }
+    },
+    pkt(o) {
+      const d = this.data;
+      if ((d[o] & 63) !== 9) return;
+      const ins = d[o + 1] & 63, b = o + 4;
+      if (ins === 1) {
+        this.px.fill(d[b] & 15);
+        this.dirty = true;
+      } else if (ins === 2) {
+        const c = d[b] & 15;
+        for (let y = 0; y < 216; y++) for (let x = 0; x < 300; x++) if (x < 6 || x >= 294 || y < 12 || y >= 204) this.px[y * 300 + x] = c;
+        this.dirty = true;
+      } else if (ins === 6 || ins === 38) {
+        const c0 = d[b] & 15, c1 = d[b + 1] & 15, x0 = (d[b + 3] & 63) * 6, y0 = (d[b + 2] & 31) * 12;
+        if (x0 + 6 > 300 || y0 + 12 > 216) return;
+        for (let r = 0; r < 12; r++) {
+          const bits = d[b + 4 + r] & 63;
+          for (let c = 0; c < 6; c++) {
+            const v = bits >> 5 - c & 1 ? c1 : c0, i = (y0 + r) * 300 + x0 + c;
+            this.px[i] = ins === 6 ? v : this.px[i] ^ v;
+          }
+        }
+        this.dirty = true;
+      } else if (ins === 30 || ins === 31) {
+        const base = ins === 30 ? 0 : 8;
+        for (let i = 0; i < 8; i++) {
+          const hi = d[b + 2 * i] & 63, lo = d[b + 2 * i + 1] & 63;
+          this.pal[base + i] = [(hi >> 2 & 15) * 17, ((hi & 3) << 2 | lo >> 4 & 3) * 17, (lo & 15) * 17];
+        }
+        this.dirty = true;
+      }
+    },
+    draw(cv) {
+      if (!this.dirty) return;
+      this.dirty = false;
+      const c = cv.getContext("2d"), img = c.createImageData(288, 192), D = img.data;
+      for (let y = 0; y < 192; y++) for (let x = 0; x < 288; x++) {
+        const p = this.pal[this.px[(y + 12) * 300 + x + 6]], k = (y * 288 + x) * 4;
+        D[k] = p[0];
+        D[k + 1] = p[1];
+        D[k + 2] = p[2];
+        D[k + 3] = 255;
+      }
+      c.putImageData(img, 0, 0);
+    }
+  };
+  $("kSearch").oninput = () => {
+    renderK2();
+    syncNoVoice2();
+  };
+  $("kSong").onchange = syncNoVoice2;
+  $("kAdd").onclick = () => {
+    const n = $("kName").value.trim(), id = $("kSong").value;
+    if (!n) {
+      toast2("Escribe el nombre de quien canta.");
+      $("kName").focus();
+      return;
+    }
+    if (!id) {
+      toast2("Elige una canci\xF3n.");
+      return;
+    }
+    kq.push({ id: uid(), singer: n, trackId: id, noVoice: $("kNoVoice").checked });
+    saveKq();
+    $("kName").value = "";
+    renderK2();
+    toast2(n + " apuntado. Turno " + kq.length + ".");
+  };
+  $("kQueue").onclick = (e) => {
+    const d = e.target.closest("[data-kdel]"), u = e.target.closest("[data-kup]");
+    if (d) kq = kq.filter((x) => x.id !== d.dataset.kdel);
+    if (u) {
+      const i = kq.findIndex((x) => x.id === u.dataset.kup);
+      if (i > 0) {
+        const t = kq[i];
+        kq[i] = kq[i - 1];
+        kq[i - 1] = t;
+      }
+    }
+    saveKq();
+    renderK2();
+    renderCat2();
+  };
+  async function kStart() {
+    const item = kq.shift();
+    saveKq();
+    if (!item) {
+      toast2("No hay nadie apuntado.");
+      return;
+    }
+    if (item.yt) return ytStart(item);
+    const ix = tracks.findIndex((t) => t.id === item.trackId);
+    if (ix < 0) {
+      toast2("La canci\xF3n de " + item.singer + " ya no est\xE1.");
+      renderK2();
+      return;
+    }
+    const tr = tracks[ix];
+    kTrack = tr;
+    showOff2();
+    kCur = item;
+    kLrc = tr.lrc ? parseLrc2(tr.lrc).lines : null;
+    kLast = -1;
+    CDG.data = null;
+    kPaused = false;
+    if (tr.cdgBlob) {
+      try {
+        CDG.load(await tr.cdgBlob.arrayBuffer());
+      } catch (e) {
+        CDG.data = null;
+      }
+    }
+    if (!kvOpen) openKv2();
+    $("kSinger").textContent = item.singer;
+    const sp = split(tr.name);
+    $("kSongT").textContent = sp.t + (sp.a ? " \xB7 " + sp.a : "");
+    $("kGo").classList.add("hidden");
+    $("kNow").textContent = "\xA1Atenci\xF3n, " + item.singer + "!";
+    $("kPrev").textContent = "";
+    $("kNext").textContent = sp.t;
+    $("kNext2").textContent = "";
+    initCtx2(true);
+    if (ctx && ctx.state === "suspended") ctx.resume();
+    anim2("duck", 0.25, 800);
+    await countdown2(3);
+    kActive = true;
+    kVoiceOff = !!item.noVoice;
+    setVoice2();
+    const showCdg = !!CDG.data;
+    $("kCanvas").classList.toggle("hidden", !showCdg);
+    $("kLyrics").classList.toggle("hidden", showCdg);
+    if (!showCdg && !kLrc) {
+      $("kNow").textContent = sp.t;
+      $("kNext").textContent = "Esta canci\xF3n no tiene letra cargada";
+    }
+    const p0 = order.indexOf(ix);
+    if (p0 >= 0) {
+      order.splice(p0, 1);
+      if (p0 < ti) ti--;
+    }
+    order.splice(ti + 1, 0, ix);
+    curIsReq = false;
+    await playTrack(ti + 1);
+    anim2("duck", 1, 600);
+    renderKv2();
+    renderK2();
+  }
+  async function ytPlay(id) {
+    await loadYT2();
+    $("kYtBox").classList.remove("hidden");
+    if (ytP && ytP.loadVideoById) {
+      ytP.loadVideoById(id);
+      return;
+    }
+    await new Promise((res) => {
+      ytP = new YT.Player("kYt", {
+        videoId: id,
+        width: "100%",
+        height: "100%",
+        playerVars: { autoplay: 1, controls: 0, rel: 0, playsinline: 1, fs: 0, iv_load_policy: 3 },
+        events: {
+          onReady: (e) => {
+            try {
+              e.target.playVideo();
+            } catch (x) {
+            }
+            res();
+          },
+          onStateChange: (e) => {
+            if (e.data === 0 && kIsYt) kEnded2();
+            kPaused = e.data === 2;
+            renderKv2();
+          },
+          onError: (e) => {
+            const m = { 2: "enlace no v\xE1lido", 5: "error del reproductor", 100: "el v\xEDdeo no existe o es privado", 101: "el due\xF1o no permite verlo fuera de YouTube", 150: "el due\xF1o no permite verlo fuera de YouTube", 153: "abre la app desde su direcci\xF3n web, no como archivo" };
+            toast2("No se puede reproducir este v\xEDdeo: " + (m[e.data] || "error " + e.data) + ". Prueba con otro.");
+            if (kIsYt) kEnded2();
+            res();
+          }
+        }
+      });
+    });
+  }
+  async function ytStart(item) {
+    kTrack = null;
+    kCur = item;
+    kLrc = null;
+    CDG.data = null;
+    kPaused = false;
+    if (!kvOpen) openKv2();
+    $("kSinger").textContent = item.singer;
+    $("kSongT").textContent = item.yt.title;
+    $("kGo").classList.add("hidden");
+    $("kCanvas").classList.add("hidden");
+    $("kLyrics").classList.remove("hidden");
+    $("kPrev").textContent = "";
+    $("kNow").textContent = "\xA1Atenci\xF3n, " + item.singer + "!";
+    $("kNext").textContent = item.yt.title;
+    $("kNext2").textContent = "";
+    $("kDots").textContent = "";
+    await anim2("duck", 0, 900);
+    if (mode === "radio") {
+      radioWant = false;
+      auR.pause();
+    } else if (mode === "usb") U[cur].pause();
+    loadYT2().catch(() => {
+    });
+    await countdown2(3);
+    kActive = true;
+    kIsYt = true;
+    $("kLyrics").classList.add("hidden");
+    renderKv2();
+    renderK2();
+    try {
+      await ytPlay(item.yt.id);
+    } catch (e) {
+      toast2(e.message);
+      kEnded2();
+    }
+  }
+  const ytId = (s) => {
+    const m = String(s).match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/) || String(s).trim().match(/^([\w-]{11})$/);
+    return m ? m[1] : null;
+  };
+  const unent = (s) => {
+    const ta = document.createElement("textarea");
+    ta.innerHTML = s;
+    return ta.value;
+  };
+  $("ytGo").onclick = async () => {
+    const q = $("ytQ").value.trim();
+    if (!q) {
+      toast2("Escribe una canci\xF3n o pega un enlace.");
+      return;
+    }
+    const id = ytId(q);
+    if (id) {
+      let title = "V\xEDdeo de YouTube";
+      try {
+        const r = await fetch("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + id));
+        if (r.ok) {
+          const j = await r.json();
+          if (j.title) title = j.title;
+        }
+      } catch (e) {
+      }
+      if (ytAdd2({ id, title, thumb: "https://i.ytimg.com/vi/" + id + "/mqdefault.jpg" })) $("ytQ").value = "";
+      return;
+    }
+    $("ytRes").innerHTML = '<p class="hint">Buscando en YouTube\u2026</p>';
+    try {
+      ytRes = await ytFind(q);
+      $("ytRes").innerHTML = ytCardsHtml2(ytRes, "data-yt");
+    } catch (e) {
+      $("ytRes").innerHTML = ytFailHtml2(q, e);
+    }
+  };
+  const PIPED = ["https://pipedapi.kavin.rocks", "https://pipedapi.adminforge.de", "https://api.piped.private.coffee", "https://pipedapi.reallyaweso.me", "https://pipedapi.leptons.xyz"];
+  const INVID = ["https://inv.nadeko.net", "https://invidious.nerdvpn.de", "https://yewtu.be", "https://invidious.f5.si", "https://iv.melmac.space", "https://invidious.privacyredirect.com"];
+  let srvList = null;
+  async function tfetch(url, ms) {
+    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const to = setTimeout(() => ctrl && ctrl.abort(), ms || 6e3);
+    try {
+      const r = await fetch(url, ctrl ? { signal: ctrl.signal } : {});
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return await r.json();
+    } finally {
+      clearTimeout(to);
+    }
+  }
+  async function servers() {
+    if (srvList) return srvList;
+    let p = PIPED.slice(), iv = INVID.slice();
+    try {
+      const j = await tfetch("https://piped-instances.kavin.rocks/", 4e3);
+      const more = (j || []).map((x) => x.api_url).filter((u) => /^https:/.test(u));
+      p = p.concat(more.filter((u) => p.indexOf(u) < 0));
+    } catch (e) {
+    }
+    try {
+      const j = await tfetch("https://api.invidious.io/instances.json?sort_by=type,users", 4e3);
+      const more = (j || []).filter((x) => x[1] && x[1].api && x[1].type === "https").map((x) => x[1].uri);
+      iv = iv.concat(more.filter((u) => iv.indexOf(u) < 0));
+    } catch (e) {
+    }
+    const good = LS.get("ytSrv", null);
+    const all = p.map((u) => ({ k: "p", u })).concat(iv.map((u) => ({ k: "i", u })));
+    if (good) all.sort((a, b) => (b.u === good.u) - (a.u === good.u));
+    return srvList = all;
+  }
+  const durS = (n) => n > 0 ? Math.floor(n / 60) + ":" + pad(Math.floor(n % 60)) : "";
+  async function viaServer(s, q) {
+    if (s.k === "p") {
+      const j2 = await tfetch(s.u + "/search?filter=videos&q=" + encodeURIComponent(q));
+      const items = (j2.items || j2 || []).filter((x) => x && x.url && /watch\?v=/.test(x.url) && !x.isShort);
+      return items.slice(0, 16).map((x) => ({ id: ytId(x.url), title: x.title, ch: x.uploaderName || "", thumb: "https://i.ytimg.com/vi/" + ytId(x.url) + "/mqdefault.jpg", dur: durS(x.duration) }));
+    }
+    const j = await tfetch(s.u + "/api/v1/search?type=video&q=" + encodeURIComponent(q));
+    return (j || []).filter((x) => x.type === "video" && x.videoId).slice(0, 16).map((x) => ({ id: x.videoId, title: x.title, ch: x.author || "", thumb: "https://i.ytimg.com/vi/" + x.videoId + "/mqdefault.jpg", dur: durS(x.lengthSeconds) }));
+  }
+  async function ytFind(q) {
+    const query = /karaoke/i.test(q) ? q : q + " karaoke";
+    if (cfg.ytKey) {
+      const r = await fetch("https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=16&q=" + encodeURIComponent(query) + "&key=" + encodeURIComponent(cfg.ytKey));
+      const j = await r.json();
+      if (!j.error) return (j.items || []).map((it) => ({ id: it.id.videoId, title: unent(it.snippet.title), ch: unent(it.snippet.channelTitle), thumb: (it.snippet.thumbnails.medium || it.snippet.thumbnails.default).url }));
+    }
+    const list = await servers();
+    let lastErr = null;
+    for (let i = 0; i < list.length; i += 3) {
+      const batch = list.slice(i, i + 3);
+      try {
+        const res = await new Promise((ok, ko) => {
+          let n = batch.length, done = false;
+          batch.forEach((s) => viaServer(s, query).then((r) => {
+            if (!done && r.length) {
+              done = true;
+              LS.set("ytSrv", s);
+              ok(r);
+            } else if (--n === 0 && !done) ko(new Error("sin resultados"));
+          }).catch((e) => {
+            lastErr = e;
+            if (--n === 0 && !done) ko(e);
+          }));
+        });
+        return res;
+      } catch (e) {
+        lastErr = e;
+      }
+    }
+    throw lastErr || new Error("ning\xFAn servidor responde");
+  }
+  const plId = (v) => {
+    const m = String(v).match(/[?&]list=([\w-]+)/) || String(v).trim().match(/^((?:PL|UU|LL|FL|OL)[\w-]{10,})$/);
+    return m ? m[1] : null;
+  };
+  async function oembed(id) {
+    try {
+      const r = await fetch("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + id));
+      if (r.ok) {
+        const j = await r.json();
+        return j.title || "";
+      }
+    } catch (e) {
+    }
+    return "";
+  }
+  const cleanT = (t) => String(t).replace(/\s*[\(\[][^\)\]]*(karaoke|instrumental|lyrics|letra|version|versión)[^\)\]]*[\)\]]/ig, "").replace(/\s*[-|·]\s*(karaoke|instrumental)\b.*$/i, "").trim() || t;
+  async function loadCat() {
+    const list = plId($("catUrl").value || cfg.ytCat && cfg.ytCat.list || "");
+    if (!list) {
+      toast2('Pega el enlace de una lista de YouTube (lleva "list=").');
+      return;
+    }
+    $("catSt").textContent = "Abriendo la lista\u2026";
+    $("catLoad").disabled = true;
+    try {
+      await loadYT2();
+    } catch (e) {
+      $("catSt").textContent = e.message;
+      $("catLoad").disabled = false;
+      return;
+    }
+    const ids = await new Promise((res) => {
+      const h = $("ytCatHolder");
+      h.innerHTML = '<div id="ytCatP"></div>';
+      let done2 = false;
+      const fin = (a) => {
+        if (done2) return;
+        done2 = true;
+        res(a || []);
+        setTimeout(() => {
+          try {
+            p.destroy();
+          } catch (e) {
+          }
+          h.innerHTML = "";
+        }, 100);
+      };
+      const p = new YT.Player("ytCatP", {
+        width: "200",
+        height: "120",
+        playerVars: { listType: "playlist", list, autoplay: 0, mute: 1 },
+        events: { onReady: () => {
+          let n = 0;
+          const iv = setInterval(() => {
+            const a = p.getPlaylist && p.getPlaylist();
+            if (a && a.length || ++n > 48) {
+              clearInterval(iv);
+              fin(a);
+            }
+          }, 250);
+        }, onError: () => fin([]) }
+      });
+      setTimeout(() => fin([]), 2e4);
+    });
+    if (!ids.length) {
+      $("catSt").textContent = 'No se ha podido leer la lista. Comprueba que sea "P\xFAblica" u "Oculta" (no "Privada").';
+      $("catLoad").disabled = false;
+      return;
+    }
+    const items = ids.map((id) => ({ id, title: "", thumb: "https://i.ytimg.com/vi/" + id + "/mqdefault.jpg" }));
+    let k = 0, done = 0;
+    await Promise.all([0, 1, 2, 3, 4, 5].map(async () => {
+      while (k < items.length) {
+        const it = items[k++];
+        it.title = await oembed(it.id);
+        done++;
+        $("catSt").textContent = "Leyendo canciones (" + done + " de " + items.length + ")\u2026";
+      }
+    }));
+    let ok = items.filter((x) => x.title);
+    if (!ok.length) ok = items.map((x, i) => Object.assign(x, { title: "Canci\xF3n " + (i + 1) }));
+    cfg.ytCat = { list, items: ok, t: Date.now() };
+    save();
+    $("catLoad").disabled = false;
+    $("catSt").textContent = ok.length + " canciones en tu cat\xE1logo" + (ok.length < ids.length ? " (" + (ids.length - ok.length) + " v\xEDdeos borrados o privados se han saltado)" : "") + ".";
+    renderCat2();
+  }
+  $("catLoad").onclick = loadCat;
+  async function readClip() {
+    try {
+      if (navigator.clipboard && navigator.clipboard.readText) return await navigator.clipboard.readText();
+    } catch (e) {
+    }
+    toast2('No me deja leer lo copiado. Mant\xE9n pulsado el cuadro y elige "Pegar".');
+    return "";
+  }
+  $("ytPaste").onclick = async () => {
+    const t = await readClip();
+    if (!t) return;
+    const pl = plId(t), id = ytId(t);
+    if (pl && !id) {
+      $("catUrl").value = t;
+      loadCat();
+      return;
+    }
+    if (!id) {
+      toast2("Lo copiado no es un enlace de YouTube.");
+      return;
+    }
+    $("ytQ").value = t;
+    $("ytGo").click();
+  };
+  $("catPaste").onclick = async () => {
+    const t = await readClip();
+    if (!t) return;
+    if (!plId(t)) {
+      toast2("Lo copiado no es el enlace de una lista de YouTube.");
+      return;
+    }
+    $("catUrl").value = t;
+    loadCat();
+  };
+  $("catQ").oninput = renderCat2;
+  $("catGrid").onclick = (e) => {
+    const b = e.target.closest("[data-cat]");
+    if (b) catAdd2(b.dataset.cat, $("kName"));
+  };
+  $("kPickBtn").onclick = () => {
+    $("kPick").classList.remove("hidden");
+    $("kpQ").value = "";
+    kpSearch();
+    $("kpName").focus();
+  };
+  $("kpClose").onclick = () => $("kPick").classList.add("hidden");
+  let kpRes = [], kpT = null;
+  async function kpSearch() {
+    const q = $("kpQ").value.trim();
+    const cat = cfg.ytCat && cfg.ytCat.items && cfg.ytCat.items.length ? catCards2(q) : "";
+    if (q.length < 3) {
+      $("kpGrid").innerHTML = cat || '<p class="hint">Escribe tu nombre y la canci\xF3n que quieres cantar.</p>';
+      return;
+    }
+    $("kpGrid").innerHTML = '<p class="hint">Buscando en YouTube\u2026</p>';
+    try {
+      kpRes = await ytFind(q);
+      if ($("kpQ").value.trim() !== q) return;
+      $("kpGrid").innerHTML = ytCardsHtml2(kpRes, "data-kp");
+    } catch (e) {
+      $("kpGrid").innerHTML = ytFailHtml2(q, e);
+    }
+  }
+  $("kpQ").oninput = () => {
+    clearTimeout(kpT);
+    kpT = setTimeout(kpSearch, 700);
+  };
+  $("kpQ").onkeydown = (e) => {
+    if (e.key === "Enter") {
+      clearTimeout(kpT);
+      kpSearch();
+    }
+  };
+  $("kpGrid").onclick = (e) => {
+    const b = e.target.closest("[data-cat]");
+    if (b) {
+      if (catAdd2(b.dataset.cat, $("kpName"))) $("kPick").classList.add("hidden");
+      return;
+    }
+    const k = e.target.closest("[data-kp]");
+    if (!k) return;
+    const n = $("kpName").value.trim();
+    if (!n) {
+      toast2("Escribe primero tu nombre.");
+      $("kpName").focus();
+      return;
+    }
+    const v = kpRes[+k.dataset.kp];
+    kq.push({ id: uid(), singer: n, yt: { id: v.id, title: cleanT(v.title), thumb: v.thumb } });
+    saveKq();
+    $("kpName").value = "";
+    renderK2();
+    renderCat2();
+    $("kPick").classList.add("hidden");
+    toast2("\xA1" + n + " apuntado! Turno " + kq.length + ".");
+  };
+  let shared = null;
+  async function handleShare() {
+    const sp = new URLSearchParams(location.search);
+    const raw = [sp.get("url"), sp.get("text"), sp.get("title")].filter(Boolean).join(" ");
+    if (!raw) return;
+    try {
+      history.replaceState(null, "", location.pathname);
+    } catch (e) {
+    }
+    const pl = plId(raw), id = ytId(raw);
+    if (pl && (!id || /playlist/.test(raw))) {
+      tab2("kar");
+      $("catUrl").value = "https://www.youtube.com/playlist?list=" + pl;
+      toast2("Cargando tu lista como cat\xE1logo de karaoke\u2026");
+      loadCat();
+      return;
+    }
+    if (!id) {
+      toast2("Lo compartido no es un v\xEDdeo ni una lista de YouTube.");
+      return;
+    }
+    let title = (sp.get("title") || "").trim();
+    if (!title || /^https?:/.test(title)) title = await oembed(id) || "V\xEDdeo de YouTube";
+    shared = { id, title: cleanT(title), thumb: "https://i.ytimg.com/vi/" + id + "/mqdefault.jpg" };
+    $("shImg").src = shared.thumb;
+    $("shTitle").textContent = shared.title;
+    $("shDlg").classList.remove("hidden");
+    $("shName").value = "";
+    setTimeout(() => $("shName").focus(), 200);
+  }
+  $("shOk").onclick = () => {
+    const n = $("shName").value.trim();
+    if (!n) {
+      toast2("Escribe qui\xE9n canta.");
+      $("shName").focus();
+      return;
+    }
+    kq.push({ id: uid(), singer: n, yt: shared });
+    saveKq();
+    renderK2();
+    renderCat2();
+    $("shDlg").classList.add("hidden");
+    tab2("kar");
+    toast2("\xA1" + n + " apuntado! Turno " + kq.length + ".");
+  };
+  $("shName").onkeydown = (e) => {
+    if (e.key === "Enter") $("shOk").click();
+  };
+  $("shNo").onclick = () => $("shDlg").classList.add("hidden");
+  $("ytQ").onkeydown = (e) => {
+    if (e.key === "Enter") $("ytGo").click();
+  };
+  $("ytRes").onclick = (e) => {
+    const b = e.target.closest("[data-yt]");
+    if (!b) return;
+    const v = ytRes[+b.dataset.yt];
+    if (ytAdd2({ id: v.id, title: cleanT(v.title), thumb: v.thumb })) {
+      $("ytRes").innerHTML = "";
+      $("ytQ").value = "";
+    }
+  };
+  $("setYt").onchange = () => {
+    cfg.ytKey = $("setYt").value.trim();
+    save();
+    toast2(cfg.ytKey ? "Clave de YouTube guardada." : "Clave quitada.");
+  };
+  if (location.protocol === "file:") $("ytWarn").classList.remove("hidden");
+  $("kGo").onclick = kStart;
+  $("kStartBtn").onclick = kStart;
+  $("kOpen").onclick = openKv2;
+  $("kExit").onclick = closeKv2;
+  $("kClap").onclick = () => applause2();
+  $("kPause").onclick = () => {
+    if (kIsYt && ytP) {
+      if (ytP.getPlayerState() === 1) ytP.pauseVideo();
+      else ytP.playVideo();
+      return;
+    }
+    const el = U[cur];
+    if (el.paused) {
+      go2(el);
+      kPaused = false;
+    } else {
+      el.pause();
+      kPaused = true;
+    }
+    renderKv2();
+  };
+  $("kEnd").onclick = () => {
+    if (kIsYt) {
+      try {
+        ytP.stopVideo();
+      } catch (e) {
+      }
+      kEnded2();
+      return;
+    }
+    const k = "u" + cur, el = U[cur];
+    anim2(k, 0, 1200).then(() => {
+      el.pause();
+      F[k] = 1;
+      applyVol2();
+      kEnded2();
+    });
+  };
+  $("kEarly").onclick = () => nudge2(0.2);
+  $("kLate").onclick = () => nudge2(-0.2);
+  let sync = null;
+  $("kSyncLoad").onclick = () => {
+    const t = tracks.find((x) => x.id === $("kLSong").value);
+    if (!t) return;
+    $("kSyncTxt").value = t.lrc ? plainLines2(t.lrc).join("\n") : "";
+    if (!t.lrc) toast2("Esta canci\xF3n no tiene letra. P\xE9gala en el cuadro (una l\xEDnea por frase).");
+  };
+  $("kSyncGo").onclick = async () => {
+    const t = tracks.find((x) => x.id === $("kLSong").value);
+    const lines = plainLines2($("kSyncTxt").value);
+    if (!t) {
+      toast2("Elige la canci\xF3n.");
+      return;
+    }
+    if (lines.length < 2) {
+      toast2("Pega la letra, una l\xEDnea por frase.");
+      return;
+    }
+    sync = { t, lines, times: [], i: 0 };
+    $("ks").classList.remove("hidden");
+    drawSync2();
+    const ix = tracks.indexOf(t);
+    const p0 = order.indexOf(ix);
+    if (p0 >= 0) {
+      order.splice(p0, 1);
+      if (p0 < ti) ti--;
+    }
+    order.splice(ti + 1, 0, ix);
+    curIsReq = false;
+    await playTrack(ti + 1);
+    setTimeout(() => {
+      U[cur].currentTime = 0;
+    }, 300);
+  };
+  $("ksMark").onclick = syncMark2;
+  document.addEventListener("keydown", (e) => {
+    if (sync && (e.code === "Space" || e.key === "Enter")) {
+      e.preventDefault();
+      syncMark2();
+    }
+  });
+  $("ksUndo").onclick = () => {
+    if (!sync || !sync.i) return;
+    sync.i--;
+    const back = sync.i > 0 ? sync.times[sync.i - 1] : 0;
+    sync.times.length = sync.i;
+    U[cur].currentTime = Math.max(0, back - 0.5);
+    drawSync2();
+  };
+  $("ksSave").onclick = syncSave2;
+  $("ksCancel").onclick = syncClose2;
+  const LRCLIB = "https://lrclib.net/api";
+  let lrcRes = [], lrcStop = false, lrcBusy = false;
+  const fmtD = (d) => d ? Math.floor(d / 60) + ":" + pad(Math.round(d % 60)) : "";
+  async function lrcFetch(url) {
+    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const to = setTimeout(() => ctrl && ctrl.abort(), 12e3);
+    try {
+      const r = await fetch(url, ctrl ? { signal: ctrl.signal } : {});
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return await r.json();
+    } finally {
+      clearTimeout(to);
+    }
+  }
+  $("kLSong").onchange = () => {
+    fillQuery2();
+    $("kLRes").innerHTML = "";
+  };
+  $("kLGo").onclick = async () => {
+    const q = $("kLQ").value.trim();
+    if (!q) {
+      toast2("Escribe artista y canci\xF3n.");
+      return;
+    }
+    const t = tracks.find((x) => x.id === $("kLSong").value);
+    $("kLRes").innerHTML = '<li class="none">Buscando\u2026</li>';
+    try {
+      const [res, d] = await Promise.all([lrcFetch(LRCLIB + "/search?q=" + encodeURIComponent(q)), t ? durOf2(t) : Promise.resolve(0)]);
+      lrcRes = (res || []).slice(0, 25).sort((a, b) => (b.syncedLyrics ? 1 : 0) - (a.syncedLyrics ? 1 : 0) || (d ? Math.abs(a.duration - d) - Math.abs(b.duration - d) : 0));
+      $("kLRes").innerHTML = lrcRes.length ? lrcRes.map((r, i) => {
+        const fit = d && r.duration && Math.abs(r.duration - d) <= 3;
+        const pv = String(r.syncedLyrics || r.plainLyrics || "").split(/\r?\n/).map((l) => l.replace(/\[[^\]]*\]/g, "").trim()).filter(Boolean).slice(0, 2).join(" / ");
+        return `<li class="${r.syncedLyrics ? "" : "off"}"><span class="nm"><b>${esc(r.trackName)}</b> \xB7 ${esc(r.artistName)}<small>${esc([r.albumName, fmtD(r.duration), r.syncedLyrics ? "sincronizada" : "sin tiempos (no sirve para karaoke)", fit ? "misma duraci\xF3n" : ""].filter(Boolean).join(" \xB7 "))}</small><small class="pv">${esc(pv)}</small></span>${r.syncedLyrics ? `<button class="${fit ? "big" : "ghost sm"}" data-luse="${i}">Usar</button>` : ""}</li>`;
+      }).join("") : '<li class="none">No se ha encontrado ninguna letra. Prueba con otras palabras.</li>';
+    } catch (e) {
+      $("kLRes").innerHTML = '<li class="none">No se ha podido buscar (' + esc(e.name === "AbortError" ? "sin respuesta" : e.message) + "). Revisa la conexi\xF3n a internet.</li>";
+    }
+  };
+  $("kLQ").onkeydown = (e) => {
+    if (e.key === "Enter") $("kLGo").click();
+  };
+  const lrcText = (r) => "[ar:" + r.artistName + "]\n[ti:" + r.trackName + "]\n" + r.syncedLyrics;
+  $("kLRes").onclick = (e) => {
+    const b = e.target.closest("[data-luse]");
+    if (!b) return;
+    const r = lrcRes[+b.dataset.luse], t = tracks.find((x) => x.id === $("kLSong").value);
+    if (!r || !t) return;
+    t.lrc = lrcText(r);
+    if (cfg.saveUsb) DB.put([rec(t)]).catch(() => {
+    });
+    renderK2();
+    renderLSong2();
+    $("kLRes").innerHTML = "";
+    toast2("Letra guardada para " + t.name + ".");
+  };
+  $("kLAll").onclick = async () => {
+    if (lrcBusy) {
+      lrcStop = true;
+      return;
+    }
+    const list = tracks.filter((t) => !t.lrc && !t.cdgBlob);
+    if (!list.length) return;
+    lrcBusy = true;
+    lrcStop = false;
+    $("kLAll").textContent = "Parar";
+    $("kLAll").disabled = false;
+    let ok = 0, n = 0;
+    for (const t of list) {
+      if (lrcStop) break;
+      n++;
+      $("kLStatus").textContent = "Buscando " + n + " de " + list.length + ": " + t.name;
+      try {
+        const s = split(t.name);
+        const url = LRCLIB + "/search?track_name=" + encodeURIComponent(s.t) + (s.a ? "&artist_name=" + encodeURIComponent(s.a) : "");
+        const [res, d] = await Promise.all([lrcFetch(url), durOf2(t)]);
+        const c = (res || []).filter((r) => r.syncedLyrics && (!d || !r.duration || Math.abs(r.duration - d) <= 4)).sort((a, b) => d ? Math.abs(a.duration - d) - Math.abs(b.duration - d) : 0);
+        if (c[0]) {
+          t.lrc = lrcText(c[0]);
+          ok++;
+          if (cfg.saveUsb) DB.put([rec(t)]).catch(() => {
+          });
+        }
+      } catch (e) {
+        if (n === 1) {
+          $("kLStatus").textContent = "No se ha podido conectar con el buscador de letras. Revisa internet.";
+          break;
+        }
+      }
+      await new Promise((r) => setTimeout(r, 400));
+    }
+    lrcBusy = false;
+    if (n > 1 || ok) $("kLStatus").textContent = "Listo: " + ok + " letras encontradas de " + n + " canciones buscadas." + (ok < n ? " Las que faltan, b\xFAscalas una a una cambiando las palabras." : "");
+    renderK2();
+    renderLSong2();
+  };
+  document.addEventListener("click", (e) => {
+    const g = e.target.closest("[data-go]");
+    if (g) {
+      const a = cfg.ambs.find((x) => x.id === g.dataset.go);
+      if (a) applyAmb2(a);
+      return;
+    }
+    const u = e.target.closest("[data-aupd]");
+    if (u) {
+      const a = cfg.ambs.find((x) => x.id === u.dataset.aupd);
+      if (a && snapshotInto2(a)) {
+        save();
+        renderAmbs2();
+        toast2('"' + a.name + '" guardado con lo que suena ahora.');
+      } else toast2("Pon algo a sonar primero.");
+      return;
+    }
+    const d = e.target.closest("[data-adel]");
+    if (d) {
+      cfg.ambs = cfg.ambs.filter((x) => x.id !== d.dataset.adel);
+      save();
+      renderAmbs2();
+      renderSched2();
+    }
+  });
+  document.addEventListener("input", (e) => {
+    const v = e.target.dataset.avol;
+    if (v) {
+      const a = cfg.ambs.find((x) => x.id === v);
+      if (a) {
+        a.vol = +e.target.value;
+        if (activeAmb === a.id) {
+          cfg.vol = a.vol;
+          $("vol").value = a.vol;
+          applyVol2();
+        }
+        save();
+        e.target.closest(".amb").querySelector("small").textContent = ambDesc2(a);
+      }
+    }
+  });
+  $("ambAdd").onclick = () => {
+    const name = $("ambName").value.trim();
+    if (!name) {
+      toast2("Escribe un nombre para el ambiente.");
+      $("ambName").focus();
+      return;
+    }
+    const a = { id: uid(), name, src: "radio", tag: "todas", station: null, vol: cfg.vol, shuffle: false };
+    if (!snapshotInto2(a)) {
+      toast2("Pon a sonar la emisora o las canciones que quieres guardar.");
+      return;
+    }
+    cfg.ambs.push(a);
+    save();
+    $("ambName").value = "";
+    activeAmb = a.id;
+    renderAmbs2();
+    renderSched2();
+    toast2('Ambiente "' + name + '" creado.');
+  };
+  const dayChips = (kind, id, days) => '<div class="days">' + DAYS.map(([v, l]) => `<button class="day ${days.indexOf(v) >= 0 ? "on" : ""}" data-day="${kind}|${id}|${v}">${l}</button>`).join("") + "</div>";
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-day]");
+    if (!b) return;
+    const p = b.dataset.day.split("|"), v = +p[2];
+    const obj = p[0] === "h" ? cfg.hours : p[0] === "s" ? cfg.sched.find((x) => x.id === p[1]) : cfg.msgs.find((x) => x.id === p[1]);
+    if (!obj) return;
+    const i = obj.days.indexOf(v);
+    if (i >= 0) obj.days.splice(i, 1);
+    else obj.days.push(v);
+    b.classList.toggle("on", i < 0);
+    save();
+  });
+  $("v-sch").addEventListener("change", (e) => {
+    const t = e.target, d = t.dataset;
+    if (t.id === "hOn") {
+      cfg.hours.on = t.checked;
+      if (!t.checked && closed) {
+        closed = false;
+        status2("");
+      }
+    } else if (t.id === "hOpen") cfg.hours.open = t.value;
+    else if (t.id === "hClose") cfg.hours.close = t.value;
+    else if (t.id === "sOn") {
+      cfg.schedOn = t.checked;
+      appliedKey = "";
+    } else if (d.sfrom) {
+      const s = cfg.sched.find((x) => x.id === d.sfrom);
+      if (s) s.from = t.value;
+      appliedKey = "";
+      save();
+      renderSched2();
+    } else if (d.samb) {
+      const s = cfg.sched.find((x) => x.id === d.samb);
+      if (s) s.amb = t.value;
+      appliedKey = "";
+    }
+    save();
+    tick2();
+  });
+  $("v-sch").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-sdel]");
+    if (b) {
+      cfg.sched = cfg.sched.filter((x) => x.id !== b.dataset.sdel);
+      save();
+      renderSched2();
+    }
+  });
+  $("sAdd").onclick = () => {
+    cfg.sched.push({ id: uid(), from: "12:00", amb: (cfg.ambs[0] || {}).id, days: ALL.slice() });
+    save();
+    renderSched2();
+  };
+  $("v-msg").addEventListener("change", (e) => {
+    const t = e.target, d = t.dataset, id = d.mtext || d.mtimes || d.mon;
+    const m = cfg.msgs.find((x) => x.id === id);
+    if (!m) return;
+    if (d.mtext) m.text = t.value;
+    if (d.mtimes) {
+      m.times = parseTimes(t.value).join(", ");
+      t.value = m.times;
+    }
+    if (d.mon) {
+      m.on = t.checked;
+      t.closest(".mrow").classList.toggle("off", !m.on);
+    }
+    save();
+    renderLock2();
+  });
+  $("v-msg").addEventListener("click", (e) => {
+    const tb = e.target.closest("[data-mtest]");
+    if (tb) {
+      const m = cfg.msgs.find((x) => x.id === tb.dataset.mtest);
+      if (m) announce(m.text);
+      return;
+    }
+    const db = e.target.closest("[data-mdel]");
+    if (db) {
+      cfg.msgs = cfg.msgs.filter((x) => x.id !== db.dataset.mdel);
+      save();
+      renderMsgs2();
+    }
+  });
+  $("mAdd").onclick = () => {
+    cfg.msgs.push({ id: uid(), text: "", times: "", days: ALL.slice(), on: true });
+    save();
+    renderMsgs2();
+  };
+  $("quickGo").onclick = () => {
+    const t = $("quick").value.trim();
+    if (t) announce(t);
+    else toast2("Escribe el aviso primero.");
+  };
+  let speaking = false, cctx = null;
+  async function announce(text) {
+    if (speaking || !text) return;
+    speaking = true;
+    $("lMsg").textContent = text;
+    $("lMsg").classList.remove("hidden");
+    toast2("Aviso: " + text);
+    await anim2("duck", 0.15, 900);
+    await chime2();
+    await speak2(text);
+    await anim2("duck", 1, 1500);
+    speaking = false;
+    $("lMsg").classList.add("hidden");
+  }
+  let appliedKey = LS.get("applied", ""), lastMin = null;
+  const fired = /* @__PURE__ */ new Set();
+  let pinIn = "";
+  $("lockBtn").onclick = () => lock2(true);
+  $("lockNow").onclick = () => lock2(true);
+  let padOk = null;
+  $("lUnlock").onclick = () => askPin2(unlock2);
+  $("pad").onclick = (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    const k = b.dataset.k;
+    if (k === "x") {
+      $("pad").classList.add("hidden");
+      pinIn = "";
+      return;
+    }
+    if (k === "b") {
+      pinIn = pinIn.slice(0, -1);
+      showPin2();
+      return;
+    }
+    pinIn += k;
+    showPin2();
+    if (pinIn.length >= 4) {
+      if (pinIn === String(cfg.pin)) {
+        $("pad").classList.add("hidden");
+        pinIn = "";
+        const f = padOk;
+        padOk = null;
+        if (f) f();
+      } else {
+        $("pinDots").classList.add("bad");
+        setTimeout(() => {
+          $("pinDots").classList.remove("bad");
+          pinIn = "";
+          showPin2();
+        }, 600);
+      }
+    }
+  };
+  setInterval(() => {
+    if (locked) $("lClock").textContent = hm(/* @__PURE__ */ new Date());
+  }, 5e3);
+  $("setLat").oninput = () => {
+    cfg.kLat = +$("setLat").value;
+    $("latV").textContent = cfg.kLat + " ms";
+    save();
+  };
+  $("setFade").oninput = () => {
+    cfg.fade = +$("setFade").value;
+    save();
+    renderSet2();
+  };
+  $("setLevel").onchange = () => {
+    cfg.level = $("setLevel").checked;
+    save();
+    if (comp) setLevel2();
+    else if (cfg.level) toast2("Se activar\xE1 con la pr\xF3xima canci\xF3n.");
+  };
+  $("setSave").onchange = () => {
+    cfg.saveUsb = $("setSave").checked;
+    save();
+  };
+  $("setAwake").onchange = () => {
+    cfg.awake = $("setAwake").checked;
+    save();
+    if (cfg.awake) wake();
+    else if (wl) {
+      wl.release().catch(() => {
+      });
+      wl = null;
+    }
+  };
+  $("backupSet").onclick = () => {
+    if (mode !== "radio" || !current) {
+      toast2("Pon a sonar la emisora que quieres de reserva.");
+      return;
+    }
+    cfg.backup = { id: current.id, name: current.name, url: current.url, url2: current.url2, logo: current.logo, tags: current.tags, city: current.city };
+    save();
+    renderSet2();
+    toast2(current.name + " es ahora la emisora de reserva.");
+  };
+  $("backupClr").onclick = () => {
+    cfg.backup = null;
+    save();
+    renderSet2();
+  };
+  $("pinSave").onclick = () => {
+    const v = $("pinNew").value.trim();
+    if (!/^\d{4}$/.test(v)) {
+      toast2("El PIN tiene que ser de 4 n\xFAmeros.");
+      return;
+    }
+    cfg.pin = v;
+    save();
+    $("pinNew").value = "";
+    toast2("PIN guardado.");
+  };
+  $("cfgCopy").onclick = () => {
+    const txt = JSON.stringify(cfg);
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => toast2("Configuraci\xF3n copiada.")).catch(() => {
+      $("cfgBox").value = txt;
+      $("cfgBox").select();
+    });
+    else {
+      $("cfgBox").value = txt;
+      $("cfgBox").select();
+    }
+  };
+  $("cfgLoad").onclick = () => {
+    try {
+      const c = JSON.parse($("cfgBox").value);
+      if (!c || !c.ambs) throw 0;
+      cfg = Object.assign({}, DEF, c);
+      save();
+      renderAll2();
+      toast2("Configuraci\xF3n cargada.");
+    } catch (e) {
+      toast2("El texto pegado no es una configuraci\xF3n v\xE1lida.");
+    }
+  };
+  let wl = null;
+  async function wake() {
+    if (!cfg.awake || !("wakeLock" in navigator) || document.visibilityState !== "visible") return;
+    try {
+      wl = await navigator.wakeLock.request("screen");
+    } catch (e) {
+    }
+  }
+  document.addEventListener("visibilitychange", wake);
+  document.addEventListener("pointerdown", () => {
+    if (cfg.awake && !wl) wake();
+  });
+  tab2(LS.get("tab", "radio"));
+  renderAll2();
+  const last = LS.get("last", null);
+  if (last) setNow2(last.name, "Pulsa \u25B6 para volver a escucharla", logoHtml2(last));
+  DB.all().then((list) => {
+    if (!list || !list.length) return;
+    tracks = list.map((x) => ({ id: x.id, name: x.name, fname: x.fname || "", lrc: x.lrc || "", lrcOff: x.lrcOff || 0, cdgBlob: x.cdgBlob || null, file: x.blob, tagged: !!x.tagged, album: x.album || "", coverBlob: x.coverBlob || null, cover: x.coverBlob ? URL.createObjectURL(x.coverBlob) : null })).concat(tracks);
+    setTimeout(() => tagAll(tracks.filter((t) => !t.tagged)), 1500);
+    sortTracks();
+    makeOrder2();
+    renderTracks2();
+    renderJb2();
+    renderK2();
+    queue = queue.filter((id) => tracks.some((t) => t.id === id));
+    saveQ();
+    if (LS.get("jb", false)) openJb2();
+  }).catch(() => {
+  });
+  if (window.speechSynthesis) try {
+    speechSynthesis.getVoices();
+    speechSynthesis.onvoiceschanged = () => {
+    };
+  } catch (e) {
+  }
+  if (LS.get("locked", false)) lock2(false);
+  renderCat2();
+  handleShare();
+  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {
+  });
+  wake();
+  loadStations().then(() => {
+    renderAmbs2();
+    tick2();
+  });
+  setInterval(tick2, 15e3);
+}
+
+</script>
+</body>
+</html>
